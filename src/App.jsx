@@ -12,6 +12,7 @@ import {
   SkillsModal, MemoryModal, HistoryModal, ProjectHubModal, ShortcutsModal,
 } from './components/MoreModals.jsx';
 import HtmlImportModal from './components/HtmlImportModal.jsx';
+import DocDeckModal from './components/DocDeckModal.jsx';
 import { THEMES, resolveTheme } from './themes.js';
 import {
   TEMPLATE_KINDS, sampleContent, makeSlide, buildBlankProject, buildDemoProject, generateDeckFromOutline,
@@ -23,7 +24,7 @@ import {
   sanitizeSlideHtml, extractPids, clone, uid, pad2, pruneOrphanAnimations, escapeHtml, escapeAttr, formatBytes,
 } from './utils.js';
 import * as api from './api.js';
-import { runCloudAgent, runLocalAgent } from './agent.js';
+import { runCloudAgent, runLocalAgent, getAllSkillMeta } from './agent.js';
 
 const DEFAULT_SKILL_IDS = ['builtin:swiss-grid', 'builtin:editorial-ink'];
 const QUICK_KINDS = ['threeCards', 'metrics', 'statement', 'twoCol', 'compare', 'process', 'bars', 'timeline', 'quote', 'table'];
@@ -639,6 +640,33 @@ export default function App() {
     return d;
   }, []);
 
+  /** 仅下载并缓存技能（用于文稿转 PPT 向导中先安装再选用，不立即改动当前项目） */
+  const installSkillForDeck = useCallback(async (payload) => {
+    const skill = await api.installSkill(payload);
+    await refreshSkills();
+    showToast(`已从 GitHub 下载并缓存技能「${skill.name}」`);
+    return skill;
+  }, [refreshSkills, showToast]);
+
+  /** Skill Market：立即从 GitHub 刷新目录并自动更新已安装技能 */
+  const refreshMarketFlow = useCallback(async () => {
+    const res = await api.refreshSkillMarket();
+    await refreshSkills();
+    const auto = res?.autoUpdated?.length || 0;
+    showToast(auto ? `Skill Market 已刷新 · 自动更新 ${auto} 个已安装技能` : `Skill Market 已刷新 · 共 ${res?.catalog?.length || 0} 个技能`);
+    return res;
+  }, [refreshSkills, showToast]);
+
+  /** 批量检查并更新已安装的 GitHub 技能 */
+  const updateAllSkillsFlow = useCallback(async () => {
+    const res = await api.updateAllSkills();
+    await refreshSkills();
+    const updated = res?.updated?.length || 0;
+    const failed = res?.failed?.length || 0;
+    showToast(`已检查 ${(res?.installed || []).length} 个已安装技能 · 更新 ${updated} 个${failed ? ` · 失败 ${failed} 个` : ''}`);
+    return res;
+  }, [refreshSkills, showToast]);
+
   const saveSettings = useCallback(async (patch) => {
     const saved = await api.saveSettings(patch);
     settingsRef.current = saved;
@@ -787,6 +815,44 @@ export default function App() {
     setModal('');
     showToast(`已导入 ${cleanPages.length} 页 HTML 为新项目「${norm.name}」· 可双击改字、拖动、编辑代码或让 AI 修改`);
   }, [mutate, clearSelection, openProjectState, refreshProjects, showToast]);
+
+  /** 文稿转 PPT：生成新项目 / 可撤销重构当前项目 */
+  const applyDocDeckFlow = useCallback(async ({ project: built, mode, label }) => {
+    if (!built || !Array.isArray(built.slides) || !built.slides.length) throw new Error('生成结果为空，无法应用');
+    if (mode === 'refactor') {
+      const cur = projectRef.current;
+      if (!cur) throw new Error('当前没有已打开的项目');
+      const firstNewId = built.slides[0]?.id || '';
+      mutate(label || '文稿重构演示', (draft) => {
+        draft.name = built.name || draft.name;
+        draft.theme = built.theme;
+        draft.slides = built.slides;
+        draft.enabledSkillIds = Array.isArray(built.enabledSkillIds) ? built.enabledSkillIds : draft.enabledSkillIds;
+        draft.memory = built.memory || draft.memory;
+        draft.generatedFrom = built.generatedFrom || draft.generatedFrom || null;
+      });
+      const live = projectRef.current;
+      const firstId = live?.slides?.some((s) => s.id === firstNewId) ? firstNewId : (live?.slides?.[0]?.id || '');
+      currentSlideIdRef.current = firstId;
+      setCurrentSlideId(firstId);
+      setSelectedPids([]); setSelectedInfo([]); selectionKeyRef.current = '[]';
+      setAiRegion(null); setRegionMode(false);
+      setRightTab('props');
+      setNameDraft(live?.name || cur.name);
+      setModal('');
+      showToast(`${label || '文稿重构完成'} · 已写入 ${live?.slides?.length || 0} 页，可用撤销恢复重构前版本`);
+      return;
+    }
+    const payload = normalizeProject(built);
+    const saved = await api.createProject(payload);
+    const norm = normalizeProject(saved || payload);
+    if (!norm.enabledSkillIds.length && payload.enabledSkillIds?.length) norm.enabledSkillIds = payload.enabledSkillIds;
+    openProjectState(norm);
+    await refreshProjects();
+    setModal('');
+    setNameDraft(norm.name);
+    showToast(`已生成 ${norm.slides.length} 页演示并打开新项目「${norm.name}」`);
+  }, [mutate, openProjectState, refreshProjects, showToast]);
 
   const deleteProjectFlow = useCallback(async (id) => {
     try {
@@ -1104,6 +1170,7 @@ export default function App() {
   const savingLabel = savingState === 'saving' ? '保存中…' : savingState === 'error' ? '保存失败，点击重试' : '已保存';
   const installedSkills = skillsData.installed || [];
   const catalog = skillsData.catalog || [];
+  const allSkills = getAllSkillMeta(installedSkills);
 
   return (
     <div className="app-shell">
@@ -1139,6 +1206,9 @@ export default function App() {
         </div>
 
         <div className="topbar-right">
+          <button type="button" className="top-btn accent hide-sm" onClick={() => setModal('docdeck')} title="上传文稿 / 论文 / 文章 / PPT，配置风格 Skill 或描述风格，一键生成或重构 HTML PPT">
+            <Icon name="fileText" size={15} /> <span className="btn-label">文稿转 PPT</span>
+          </button>
           <button type="button" className="top-btn hide-sm" onClick={() => setModal('import-html')} title="导入本地 HTML 文件，自动按页切分并继续编辑">
             <Icon name="upload" size={15} /> <span className="btn-label">导入 HTML</span>
           </button>
@@ -1300,11 +1370,27 @@ export default function App() {
       )}
       {modal === 'skills' && (
         <SkillsModal
-          project={project} installedSkills={installedSkills} catalog={catalog}
+          project={project} installedSkills={installedSkills} catalog={catalog} market={skillsData.market || null}
           onToggleSkill={toggleSkill}
           onInstallSkill={installSkillFlow}
           onRemoveSkill={removeSkillFlow}
+          onRefreshMarket={refreshMarketFlow}
+          onUpdateAll={updateAllSkillsFlow}
           onReload={() => refreshSkills().then(() => showToast('已刷新技能列表')).catch((e) => showToast(`刷新失败：${e.message}`, 'error'))}
+          onClose={() => setModal('')}
+        />
+      )}
+      {modal === 'docdeck' && (
+        <DocDeckModal
+          project={project}
+          skills={allSkills}
+          catalog={catalog}
+          market={skillsData.market || null}
+          aiConfigured={isConfiguredSettings(settings)}
+          onInstallSkill={installSkillForDeck}
+          onRefreshMarket={refreshMarketFlow}
+          onApply={applyDocDeckFlow}
+          onOpenSettings={() => setModal('settings')}
           onClose={() => setModal('')}
         />
       )}

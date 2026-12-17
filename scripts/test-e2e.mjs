@@ -114,7 +114,7 @@ async function main() {
     await waitFor(async () => {
       try { const r = await fetch(`${MOCK_BASE}/__stats`); return r.ok; } catch { return false; }
     }, 'Mock LLM 启动', 6000);
-    serverHandle = await startServer({ port: SERVER_PORT, dataDir, staticDir: DIST, silent: true });
+    serverHandle = await startServer({ port: SERVER_PORT, dataDir, staticDir: DIST, silent: true, enableMarketTimers: false, enableSkillMarketTimers: false });
     await apiJson('/api/settings', {
       method: 'PUT',
       body: JSON.stringify({ baseUrl: `${MOCK_BASE}/v1`, model: 'mock-pha', temperature: 0.3, clearKey: true }),
@@ -528,11 +528,17 @@ async function main() {
       await closeModal();
 
       await page.locator('.top-btn', { hasText: '技能' }).click();
-      await page.waitForSelector('.skill-list .skill-card', { timeout: 4000 });
-      assert.equal(await page.locator('.skill-card').count(), 3);
-      await page.locator('.seg-tabs button', { hasText: '可安装目录' }).click();
-      await page.waitForFunction(() => document.querySelectorAll('.skill-card').length === 4, null, { timeout: 4000 });
-      await page.waitForTimeout(300);
+      await page.waitForSelector('.modal-xl .market-list .skill-card', { timeout: 4000 });
+      assert.ok(await page.locator('.market-list .skill-card').count() >= 4, 'Skill Market 至少应有 4 个精选 Skill');
+      assert.ok(await page.locator('.market-list .skill-purpose').count() >= 4, 'Skill Market 卡片应说明「作用」');
+      assert.ok(await page.locator('.market-list .skill-sample').count() >= 4, 'Skill Market 卡片应有 16:9 效果样例预览');
+      assert.ok((await page.locator('.market-bar').textContent()).includes('GitHub Skill Market'), '应显示市场刷新状态条');
+      await page.waitForTimeout(500);
+      await shot('16-skill-market.png');
+      await page.locator('.seg-tabs button', { hasText: '内置技能' }).click();
+      await page.waitForFunction(() => document.querySelectorAll('.market-list .skill-card').length === 8, null, { timeout: 4000 });
+      assert.ok(await page.locator('.market-list .skill-sample').count() >= 8, '8 个内置技能都应带效果样例');
+      await page.waitForTimeout(400);
       await shot('16-skills.png');
       await closeModal();
 
@@ -581,7 +587,133 @@ async function main() {
       assert.ok(full.chat.messages.length >= 4, '对话记录已持久化');
     });
 
-    step('18. 运行时无页面报错', async () => {
+    step('18. 文稿转 PPT：粘贴 Markdown → Skill 配置 → 离线生成 → 应用新项目 & 可撤销重构', async () => {
+      // 此时设置为非本地地址且无 Key，向导走离线结构化引擎 + 本地智能推荐
+      await page.locator('.top-btn', { hasText: '文稿转 PPT' }).click();
+      await page.waitForSelector('.docdeck-modal', { timeout: 5000 });
+      assert.ok((await page.locator('.docdeck-step.active').textContent()).includes('选择内容'));
+      await page.locator('.docdeck-source-tabs button', { hasText: '粘贴文稿' }).click();
+      await page.locator('.docdeck-pane input.text-input').fill('E2E 人工智能赋能教育研究报告');
+      const md = [
+        '# 人工智能赋能教育研究报告',
+        '',
+        '## 一、研究背景',
+        '',
+        '生成式人工智能正在进入课堂。调查显示 68% 的教师愿意尝试 AI 工具，其中 42% 已经使用过至少一种工具。',
+        '',
+        '## 二、研究方法',
+        '',
+        '- 收集 12 所学校的问卷',
+        '- 访谈 24 位教师',
+        '- 课堂观察 30 节课',
+        '',
+        '## 三、关键数据',
+        '',
+        '调查显示 68% 的教师愿意使用 AI 工具，42% 每周至少使用 3 次，平均每周节省 2 小时备课时间。',
+        '',
+        '## 四、实施流程',
+        '',
+        '首先收集学校需求，其次开展教师培训，然后课堂试点，最后迭代优化。',
+        '',
+        '| 维度 | 传统方式 | AI 辅助 |',
+        '| --- | --- | --- |',
+        '| 备课时间 | 6 小时 | 4 小时 |',
+        '| 反馈周期 | 3 天 | 当天 |',
+      ].join('\n');
+      await page.locator('.docdeck-textarea').fill(md);
+      await page.locator('.docdeck-pane button', { hasText: '解析粘贴内容' }).click();
+      await page.waitForSelector('.docdeck-parsed', { timeout: 8000 });
+      const parsedText = await page.locator('.docdeck-parsed').textContent();
+      assert.ok(parsedText.includes('已解析') && parsedText.includes('E2E 人工智能赋能教育研究报告'));
+      await page.locator('.modal-foot button', { hasText: '下一步：配置风格' }).click();
+      await page.waitForSelector('.docdeck-style-grid', { timeout: 5000 });
+      assert.ok(await page.locator('.skill-pick-card').count() >= 8, '技能选择器应至少列出 8 个内置 Skill');
+      assert.ok(await page.locator('.skill-pick-card .skill-purpose').count() >= 8, '每个 Skill 卡片应说明作用');
+      assert.ok(await page.locator('.skill-pick-card .skill-sample').count() >= 8, '每个 Skill 卡片应有效果样例预览');
+      await page.waitForTimeout(450);
+
+      // AI 帮挑和搭配（未配置模型时自动走本地启发式）
+      await page.locator('.docdeck-skill-pane button', { hasText: 'AI 帮我挑和搭配' }).click();
+      await page.waitForSelector('.docdeck-reco', { timeout: 8000 });
+      assert.ok((await page.locator('.docdeck-reco').textContent()).length > 12, '推荐结果应包含理由');
+      const pickedCount = await page.locator('.selected-skill-chip').count();
+      assert.ok(pickedCount >= 1 && pickedCount <= 3, `推荐后应选中 1–3 个 Skill，实际 ${pickedCount}`);
+      assert.ok((await page.locator('.docdeck-style-text').inputValue()).trim().length > 0, '空风格描述时推荐应自动补全建议');
+      // 手动点选一个未选中的 Skill，验证最多 3 个的搭配约束
+      await page.locator('.skill-pick-card:not(.on)').first().click();
+      await page.waitForTimeout(120);
+      assert.ok((await page.locator('.selected-skill-chip').count()) <= 3, '最多搭配 3 个 Skill');
+      // 预设 + 实时合成预览
+      await page.locator('.style-preset', { hasText: '学术论文答辩' }).click();
+      await page.waitForTimeout(250);
+      assert.ok(await page.locator('.docdeck-live-preview .skill-sample').count() === 1, '应显示合成风格实时预览');
+      assert.ok((await page.locator('.docdeck-style-result').textContent()).includes('版式偏好'));
+      await shot('19-docdeck-style.png');
+      await page.locator('.modal-foot button', { hasText: '下一步：生成选项' }).click();
+      await page.waitForSelector('.docdeck-options', { timeout: 5000 });
+      assert.ok(await page.locator('.docdeck-ai-off').count() === 1, '未配置模型时应提示离线结构化引擎');
+      await page.locator('.docdeck-option-card input.text-input').first().fill('E2E 文稿转 PPT 演示');
+      await page.locator('.modal-foot button', { hasText: '一键生成 HTML PPT' }).click();
+      await page.waitForSelector('.docdeck-result-body', { timeout: 10000 });
+      const resultCount = await page.locator('.result-thumb').count();
+      assert.ok(resultCount >= 6, `文稿生成的页面数应 >= 6，实际 ${resultCount}`);
+      assert.ok((await page.locator('.docdeck-result-stats').textContent()).includes('离线结构化引擎'));
+      await page.locator('.result-thumb').nth(2).click();
+      await page.waitForTimeout(250);
+      await shot('20-docdeck-result.png');
+
+      await page.locator('.modal-foot button', { hasText: '应用并打开新项目' }).click();
+      await waitFor(async () => (await page.locator('.docdeck-modal').count()) === 0, '向导应用后关闭', 6000);
+      await waitFor(async () => (await page.locator('.project-name-input').inputValue()) === 'E2E 文稿转 PPT 演示', '切换到新项目', 6000);
+      await waitFor(async () => (await railCount()) === resultCount, `新项目应有 ${resultCount} 页`, 6000);
+      await sleep(800);
+      let projects = (await apiJson('/api/projects')).projects;
+      const created = projects.find((p) => p.name === 'E2E 文稿转 PPT 演示');
+      assert.ok(created, '应创建新项目');
+      let fullNew = (await apiJson(`/api/projects/${created.id}`)).project;
+      assert.equal(fullNew.slides.length, resultCount);
+      assert.equal(fullNew.generatedFrom?.kind, 'markdown');
+      assert.ok(fullNew.enabledSkillIds.length >= 1, '生成时选用的内置 Skill 应写入项目启用列表');
+      assert.ok(fullNew.slides.every((s) => s.html && s.html.includes('data-pid')), '每页应为可编辑的模板 HTML');
+      await shot('21-docdeck-applied.png');
+
+      // 重构当前项目（可撤销）
+      await page.locator('.top-btn', { hasText: '文稿转 PPT' }).click();
+      await page.waitForSelector('.docdeck-modal', { timeout: 5000 });
+      await page.locator('.docdeck-source-tabs button', { hasText: '重构当前项目' }).click();
+      await page.waitForSelector('.docdeck-current-card', { timeout: 4000 });
+      assert.ok((await page.locator('.docdeck-current-card').textContent()).includes('E2E 文稿转 PPT 演示'));
+      await page.locator('.modal-foot button', { hasText: '下一步：配置风格' }).click();
+      await page.waitForSelector('.docdeck-style-grid', { timeout: 5000 });
+      assert.ok(await page.locator('.selected-skill-chip').count() >= 1, '重构应默认继承当前项目已启用的 Skill');
+      await page.locator('.style-preset', { hasText: '小红书知识科普' }).click();
+      await page.waitForTimeout(200);
+      await page.locator('.modal-foot button', { hasText: '下一步：生成选项' }).click();
+      await page.waitForSelector('.docdeck-options', { timeout: 5000 });
+      assert.ok(await page.locator('.check-row', { hasText: '重新编排版式' }).count() === 1, '重构模式应提供「重新编排版式」选项');
+      await page.locator('.modal-foot button', { hasText: '一键重构当前项目' }).click();
+      await page.waitForSelector('.docdeck-result-body', { timeout: 10000 });
+      const refactorCount = await page.locator('.result-thumb').count();
+      assert.ok(refactorCount >= 4, '重构结果应保留多页结构');
+      await page.locator('.modal-foot button', { hasText: '应用到当前项目' }).click();
+      await waitFor(async () => (await page.locator('.docdeck-modal').count()) === 0, '重构向导关闭', 6000);
+      await waitFor(async () => (await railCount()) === refactorCount, '重构结果写入当前项目', 6000);
+      await sleep(900);
+      fullNew = (await apiJson(`/api/projects/${created.id}`)).project;
+      assert.equal(fullNew.slides.length, refactorCount);
+      assert.ok(fullNew.history.some((h) => String(h.label).includes('文稿重构')), '重构应写入一条可撤销历史');
+      assert.ok((await page.locator('.toast').textContent()).includes('撤销'), '应用后应提示可撤销');
+      await shot('22-docdeck-refactored.png');
+      // 撤销重构，恢复到上面的新项目页数
+      await page.locator('.canvas-toolbar').click({ position: { x: 300, y: 20 } });
+      await page.keyboard.press('Control+z');
+      await waitFor(async () => (await railCount()) === resultCount, '撤销重构后恢复原页数', 6000);
+      await sleep(700);
+      fullNew = (await apiJson(`/api/projects/${created.id}`)).project;
+      assert.equal(fullNew.slides.length, resultCount);
+    });
+
+    step('19. 运行时无页面报错', async () => {
       assert.equal(pageErrors.length, 0, `页面异常：\n${pageErrors.join('\n')}`);
       const realErrors = consoleErrors.filter((l) => !/favicon|ERR_ABORTED|net::ERR_FILE_NOT_FOUND/i.test(l)
         // 步骤 13 故意让 Mock 上游返回 500，浏览器会记录一条资源加载失败，这是预期行为

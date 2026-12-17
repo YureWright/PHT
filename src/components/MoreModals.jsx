@@ -8,7 +8,7 @@ import { formatClock, timeAgo, formatBytes } from '../utils.js';
 // ============================================================
 // 技能中心
 // ============================================================
-export function SkillsModal({
+function LegacySkillsModal({
   project, installedSkills = [], catalog = [], onToggleSkill, onInstallSkill, onRemoveSkill, onReload, onClose,
 }) {
   const [tab, setTab] = useState('builtin');
@@ -546,3 +546,6 @@ export function ShortcutsModal({ onClose }) {
     </Modal>
   );
 }
+
+// Skill Market 升级版（含作用说明、效果样例预览、GitHub 定时刷新与自动更新）
+export { SkillsModal } from './SkillsModal.jsx';

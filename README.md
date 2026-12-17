@@ -72,9 +72,11 @@ Power HTML 不是「把 Markdown 转成幻灯片」的生成器，而是一个 *
 - **像 PPT 一样编辑**：缩略图导航、点击选中、拖动移动、对齐吸附、八向缩放、双击改字、属性面板、层级调整、元素动画与顺序、演讲备注、页面切换、演示模式、撤销/重做与历史回滚。
 - **像网页一样自由**：每一页本质是一段作用域隔离的 HTML（Shadow DOM + 1280×720 固定舞台），可用代码页直接编辑 HTML/CSS，突破模板限制。
 - **导入已有 HTML 继续改**：支持把本地 HTML 文件按页自动切分（或自定义 CSS 选择器切分），保留原始 CSS 与页面结构、内联本地图片/样式素材、换算视口单位到 1280×720 舞台，导入后每页仍可双击改字、拖动、改属性、编辑代码、加动画和用 AI 修改。
+- **文稿 / 论文 / 文章 / PPT 一键生成或重构**：顶栏「文稿转 PPT」上传 DOCX / PPTX / PDF / Markdown / TXT / HTML（或直接粘贴文稿、或重构当前项目），配置风格 Skill 或一句话描述风格，一键生成 1280×720 可编辑 HTML 演示；未配置模型时由离线结构化引擎完成，已配置模型时可开启 AI 深度改写，失败自动降级。
+- **风格 Skill 市场（Skill Market）**：每个 Skill 都说明「作用」并附 16:9 效果样例；支持多选 1–3 个技能并按主→次融合主题与版式偏好，AI 可帮挑和搭配；市场默认每 6 小时从 GitHub 刷新精选技能元数据与相关仓库发现，并自动更新已安装且上游有变更的技能。
 - **AI 融入工作流**：右侧 AI 创作台读取当前页、选中元素、框选区域、附件素材与 **项目级记忆**，通过多轮工具调用直接改写页面、增删页面、设置动画/过渡/主题、写入记忆；每次修改都有历史快照，可 **按消息一键回滚**。
 - **设计系统可配置**：8 套主题 × 15 种版式 × 5 种字体气质 × 4 档圆角 × 2 档密度，支持项目级参数覆盖；模板工坊一次生成整套演示。
-- **设计技能可扩展**：内置 3 个设计技能，并可从 GitHub 目录或自定义仓库 URL 下载安装 SKILL/README 文档，注入 AI 系统提示。
+- **设计技能可扩展**：内置 8 个风格 Skill，并可通过 Skill Market 安装精选 / GitHub 发现的开源技能或粘贴任意 GitHub 仓库 URL 安装；技能文档与风格配置注入 AI 系统提示与文稿生成引擎。
 - **交付即演示**：编辑器内演示模式 + 导出单文件独立 HTML（样式、页面、动画引擎、演示运行时全部内联，零外部请求，断网可放）。
 
 ---
@@ -83,7 +85,7 @@ Power HTML 不是「把 Markdown 转成幻灯片」的生成器，而是一个 *
 
 | 区域 | 说明 |
 | --- | --- |
-| 顶栏 | 项目名（可直接改名）、保存状态、导入 HTML、模板库、模板工坊、主题、技能、记忆、历史、快捷键、设置、导出 HTML、演示 |
+| 顶栏 | 项目名（可直接改名）、保存状态、**文稿转 PPT**、导入 HTML、模板库、模板工坊、主题、技能（Skill Market）、记忆、历史、快捷键、设置、导出 HTML、演示 |
 | 左侧 · 页面栏 | 缩略图列表（实时预览）、拖拽排序、复制/删除/移动、双击缩略图从该页演示、快速新增页面 |
 | 中间 · 画布 | 1280×720 固定舞台，缩放 50%–100%，标尺比例自适应；选中框、八向手柄、迷你工具条、辅助线、框选、框选 AI 区域 |
 | 中间 · AI 创作台 | 上下文标签（当前页 / 已选元素 / 框选区域 / 生效技能）、对话流、流式回复、工具动作回执、素材附件、离线模板模式 / 云端 Agent 自动切换 |
@@ -167,14 +169,17 @@ Power HTML 不是「把 Markdown 转成幻灯片」的生成器，而是一个 *
 - **每次请求完整注入**：AI 每次请求都会读取全部项目记忆；记忆计数显示在 AI 面板与顶栏。
 - **随历史回滚**：记忆属于时间旅行快照的一部分，撤销或按消息回滚时同步恢复。
 
-### 4.6 设计技能中心（GitHub Skill）
+### 4.6 设计技能中心与 Skill Market
 
-- **内置 3 个技能**：Frontend Slides 风格规范、归藏 PPT Skill 视觉语法、Data Story 数据叙事规范（开箱即用，可开关、可查看全文）。
-- **可安装目录（4 个开源项目）**：Frontend Slides（`zarazhangrui/frontend-slides`，MIT）、归藏 PPT Skill（`op7418/guizang-ppt-skill`）、Beautiful HTML Templates（`zarazhangrui/beautiful-html-templates`，MIT）、PPTist 功能对标（`pipipi-pikachu/PPTist`，AGPL-3.0，仅作功能对标，不复制代码、不作为技能内容安装使用）。
-- **安装机制**：服务端从 GitHub API 获取仓库元数据，按 `SKILL.md` / `README.md` / 文档文件清单抓取并缓存到本机 `data/skills/<id>.json`；支持粘贴仓库主页、`/tree/分支/子目录` 路径安装自定义技能；安装失败给出可读错误，不阻塞已有功能。
-- **如何生效**：技能内容作为设计指导注入 AI 系统提示（不执行仓库中的任何代码）；安装后自动加入当前项目 `enabledSkillIds`，可在技能面板逐项开关、查看全文、移除。也可把当前项目已启用的技能配置随项目 JSON 导出/导入。
+- **内置 8 个风格 Skill**：瑞格 · Swiss Grid、墨刊 · Editorial 叙事、Data Story · 数据叙事、黑场 · Studio Launch 发布、珊瑚 · Coral Brand 海报、钴蓝 · Cobalt Proposal 设计提案、终端 · Terminal Tech 技术分享、黑板 · Classroom 教学说课——开箱即用，可开关、查看规范全文；每个技能都带「作用」说明与 16:9 效果样例。
+- **精选目录（4 个开源项目）**：Frontend Slides（`zarazhangrui/frontend-slides`，MIT）、归藏 PPT Skill（`op7418/guizang-ppt-skill`）、Beautiful HTML Templates（`zarazhangrui/beautiful-html-templates`，MIT）、PPTist 功能对标（`pipipi-pikachu/PPTist`，AGPL-3.0，仅作功能对标，不复制代码、不作为技能内容安装使用）。
+- **技能市场（默认打开「Skill Market」标签页）**：展示每个技能的「作用」、16:9 样例、标签、许可、Stars 与仓库链接；支持全部 / 精选 / GitHub 发现筛选与搜索；「刷新市场」触发一次 GitHub 目录刷新（4 个精选元数据 + 关键词搜索发现最多 12 个相关演示技能仓库），「更新已安装」重新拉取全部已安装技能；也可在底部粘贴任意 GitHub 仓库链接（含 `/tree/分支/子目录`）安装自定义技能。详见 [4.10 Skill Market](#410-skill-market技能上架与定时更新)。
+- **安装机制**：服务端优先经 GitHub Contents API 拉取 `SKILL.md` / `README.md`（携带 `Accept: application/vnd.github.raw+json`，支持 `GITHUB_TOKEN` 提高限额），失败或限流时降级 `raw.githubusercontent.com`；同一分支多个文件并行下载，`AbortSignal.timeout` 覆盖响应体读取阶段。安装后缓存到本机 `data/skills/<id>.json`，并生成 `purpose`、`styleProfile` 与 16:9 `sample`；安装 / 刷新失败给出可读中文错误，不阻塞已有功能。
+- **如何生效**：技能内容作为设计指导注入 AI 系统提示（不执行仓库中的任何代码）；在文稿转 PPT 中，所选技能还会参与主题、覆盖参数、版式偏好与生成提示的合成。安装后可在技能面板逐项开关、查看全文、重新下载、删除；已安装技能的 `enabledSkillIds` 随项目 JSON 保存。
 
-![设计技能中心](docs/screenshots/16-skills.png)
+![Skill Market · 设计技能市场](docs/screenshots/23-skill-market.png)
+
+![设计技能中心 · 内置 8 个风格 Skill](docs/screenshots/16-skills.png)
 
 ### 4.7 演示模式与独立 HTML 导出
 
@@ -207,7 +212,35 @@ Power HTML 不是「把 Markdown 转成幻灯片」的生成器，而是一个 *
 
 ![导入后的编辑器](docs/screenshots/21-imported-editor.png)
 
-### 4.9 项目中心与数据管理
+### 4.9 文稿转 PPT：上传原文件 + 风格 Skill / 一句话 → 一键生成或重构
+
+顶栏「文稿转 PPT」打开四步向导，把 **文稿 / 论文 / 文章 / PPT** 变成可直接继续编辑的 HTML 演示，或按新风格重构当前项目（完整设计说明见 [`docs/DOCDECK.md`](docs/DOCDECK.md)）：
+
+- **① 选择内容**：拖拽 / 选择原文件（`.docx / .pptx / .pdf / .md / .markdown / .txt / .html / .htm`，单文件 ≤ 30 MB），或直接粘贴文稿，或选择「重构当前项目」；解析由本地 `POST /api/extract` 完成（DOCX / PPTX 走自写轻量 ZIP + OOXML，PDF 走 `pdfjs-dist` legacy build，Markdown / TXT / HTML 走文本结构解析），统一输出 `blocks / outline / meta`，不依赖 Office 或 Python，上传文件不落盘。解析完成展示标题、字数、表格数、目录与页数。
+- **② 配置风格 Skill 或描述风格**：左栏为技能卡片（每个 Skill 都写明「作用」并附 16:9 效果样例，支持全部 / 内置 / 已安装 / Skill Market 筛选与搜索、未安装技能可「下载并选用」）；最多选择 3 个技能并可设主风格（1 号为主，主题由主技能决定，其余补足版式与叙事）；「AI 帮挑和搭配」根据文稿类型、关键数字、表格与风格描述推荐 1–3 个 Skill 并给出理由（模型失败或返回非法 id 自动回退本地启发式推荐）；右栏提供 8 个风格预设、自然语言风格输入、补充风格词 chips（如 `+ 深蓝学术答辩风`、`+ 黑场发布会`、`+ 衬线`、`+ 紧凑`）与「合成风格实时预览」——自然语言可映射主题、强调色、衬线 / 等宽 / 手写字体、直角 / 圆角与密度，显式主题词会覆盖主 Skill 主题，且同屏渲染 16:9 样例。
+- **③ 生成选项**：项目名称、页数（自动 / 6 / 8 / 10 / 12 / 16）、生成动画、演讲者备注；重构时可选择「重新编排版式」（关闭则只应用主题与风格覆盖）；已配置模型时可开启「AI 深度改写」并填写额外要求，未配置模型时使用无需 Key 的离线结构化引擎；生成过程显示阶段进度并可取消。
+- **④ 预览并应用**：大图预览 + 缩略页列表（可点选查看标题、版式类型与演讲者备注），展示引擎来源（AI 深度改写 / 离线结构化引擎）、主题与所选技能；可「应用并打开新项目」，或「应用到当前项目」（可撤销重构，进入历史栈，Ctrl+Z 可恢复原页面）。AI 改写失败会自动降级离线引擎并在结果页显示原因，不中断流程。
+- **离线结构化引擎能做什么**：按标题层级切分章节（长文稿 5–11 页自动目标，指定页数时自动合并 / 拆分小节，必要时生成目录页与结尾页），按内容识别并选择版式——封面、目录、观点宣言、三栏支柱、双栏要点、关键指标、柱状图、四步流程、时间线、前后对比、表格、引用、结尾；自动提取百分比 / 倍数 / 量词等指标（过滤年份与否定语境）、把原文字句写入演讲者备注、按版式生成默认元素动画；正文页直接写入 1280×720 固定舞台 HTML 并带 `data-pid`，应用后照常双击改字、拖动、改属性、改代码、加动画、演示与导出。
+- **新项目可追溯**：项目 JSON 记录 `generatedFrom`（原文件名、类型、字数、生成时间、引擎、风格描述、技能名）与 `enabledSkillIds`，项目记忆自动写入来源事实、技能决策与风格约定。
+- **支持的输入**：DOCX（标题样式 / 段落 / 列表 / 表格）、PPTX（按原幻灯片标题、要点、表格、备注映射）、PDF（文本流重建段落，损坏 / 加密会给出可读错误）、Markdown、TXT、HTML；旧版 `.doc / .ppt` 会提示另存为 `.docx / .pptx`；扫描版 PDF 暂不做 OCR。
+
+| 配置风格 Skill + 自然语言实时预览 | 生成结果预览（大图 + 缩略页 + 备注） |
+| --- | --- |
+| ![文稿转 PPT · 配置风格](docs/screenshots/24-docdeck-style.png) | ![文稿转 PPT · 结果预览](docs/screenshots/25-docdeck-result.png) |
+
+| 应用并打开新项目（可继续编辑） | 重构当前项目（可撤销） |
+| --- | --- |
+| ![文稿转 PPT · 应用新项目](docs/screenshots/26-docdeck-applied.png) | ![文稿转 PPT · 重构](docs/screenshots/27-docdeck-refactored.png) |
+
+### 4.10 Skill Market：技能上架与定时更新
+
+- **市场目录**：4 个精选 GitHub 技能 + 通过 GitHub 搜索 API 按多组关键词发现的演示 / 幻灯片相关仓库（`slides`、`ppt`、`presentation`、`keynote`、`powerpoint`、`幻灯片` 等，过滤归档 / 禁用 / stars < 8 / 不相关仓库，最多 12 个，总市场上限 16），缓存于 `data/skill-market.json`；GitHub 不可用时自动回退本地缓存或 4 个精选基线，不阻塞编辑器。
+- **定时刷新与自动更新**：服务启动后默认每 6 小时检查一次 GitHub（可用 `POWERHTML_SKILL_MARKET_INTERVAL_MS` 调整、`POWERHTML_SKILL_MARKET_AUTO=0` 关闭，`GITHUB_TOKEN` / `POWERHTML_GITHUB_TOKEN` 提高 API 限额）；刷新时更新 stars / 分支 / 最近推送 / 许可，并对已安装且上游 `pushed_at` 有变化的技能自动重新下载（`autoUpdated` 记录在刷新结果中，`autoUpdate: false` 的技能跳过）。
+- **技能卡片**：每个技能都有 `purpose`（「作用」说明）与 16:9 `sample` 样例预览（`SkillSamplePreview`），可查看仓库、许可、Stars；市场条目安装后立即出现在「已安装」和「文稿转 PPT → 配置风格」列表中。
+- **接口**：`GET /api/skills`（目录 + 已安装 + 市场状态）、`POST /api/skills/market/refresh`（刷新市场 / 自动更新）、`POST /api/skills/install`（`{id}` 精选 / `{marketId}` 市场条目 / `{repoUrl}` 任意 GitHub 仓库）、`POST /api/skills/update-all`（重新下载全部已安装）、`DELETE /api/skills/:id`；除定时任务外，也可随时在界面点「刷新市场」「更新已安装」手动触发。
+- **下载可靠性**：优先走 `api.github.com/repos/:owner/:repo/contents/:path?ref=branch`（`Accept: application/vnd.github.raw+json`），失败 / 限流再降级 `raw.githubusercontent.com`；`AbortSignal.timeout` 覆盖响应头与响应体读取；同一分支多个文件并行拉取。
+
+### 4.11 项目中心与数据管理
 
 - 顶栏文件夹图标打开「项目中心」：新建空白演示（选名称与主题）、导入 HTML 文件、打开示例项目、导入项目 JSON、打开历史项目、删除项目（带确认）。
 - 每次修改后 420ms 自动保存到本地服务（状态显示「保存中… / 已保存 / 保存失败」）；切换页面/关闭前会强制落盘；所有项目独立保存页面、对话、记忆、技能配置、素材与历史。
@@ -244,14 +277,19 @@ PowerHTML/
 ├── index.html                 入口页（含 favicon）
 ├── vite.config.js             Vite + React 构建配置（base './'，/api 代理到 4173）
 ├── package.json               依赖与脚本
-├── server/index.mjs           Express 本地服务：项目/设置/技能/OpenAI 兼容 SSE 代理 + 静态站点
+├── server/
+│   ├── index.mjs              Express 本地服务：项目 / 设置 / 技能与市场 / 文档解析 / OpenAI 兼容代理 / 静态站点
+│   ├── extract.mjs            DOCX / PPTX / PDF / MD / TXT / HTML 解析 → 统一 blocks / outline / meta
+│   ├── skill-catalog.mjs      4 个精选 GitHub 技能 + GitHub 搜索关键词 + 风格画像推断（guessMarketProfile）
+│   └── market.mjs             Skill Market：GitHub 刷新 / 发现去重 / 缓存 / 6 小时定时 / 已安装技能自动更新
 ├── electron/
 │   ├── main.cjs               Electron 主进程：单实例、启动内置服务(port 0)、窗口、IPC 保存/打开文件
 │   └── preload.cjs            contextBridge 暴露 window.powerhtml（isDesktop / saveFile / openTextFile / appInfo）
 ├── src/
 │   ├── main.jsx               React 挂载入口
-│   ├── App.jsx                应用状态机：项目/页面/选择/历史/撤销重做/AI 对话/弹窗/快捷键/演示
-│   ├── api.js                 前端 API 封装（项目/设置/技能/流式 Chat Completions 解析）
+│   ├── App.jsx                应用状态机：项目/页面/选择/历史/撤销重做/AI 对话/弹窗/快捷键/演示/文稿转 PPT
+│   ├── api.js                 前端 API 封装（项目/设置/技能/市场/文档解析/流式 Chat Completions 解析）
+│   ├── docDeck.js             文稿转 PPT 引擎：风格推断与合成 / 指标提取 / 离线结构化生成 / 重构 / Skill 推荐 / AI 改写与校验
 │   ├── themes.js              8 套主题、主题变量、基础设计 CSS、参数覆盖、raw 导入隔离样式
 │   ├── htmlImport.js          HTML 导入引擎：结构识别/自定义选择器分页、CSS 作用域与视口换算、资源内联、raw 页面生成
 │   ├── templates.js           15 种版式、示例内容、大纲解析、整套生成、示例/空白项目、默认动画
@@ -259,11 +297,11 @@ PowerHTML/
 │   ├── engine.js              26 种动画、7 种缓动、时间轴分组、SlideAnimator（rAF 纯函数驱动）
 │   ├── export.js              独立 HTML 构建（内联运行时/引擎/主题/数据）、新窗口预览
 │   ├── exportRuntime.js       导出/演示运行时（iframe 与独立文件共用，含 HUD、总览、备注、激光笔、黑屏）
-│   ├── agent.js               系统提示、11 个工具、云端多轮 Agent Loop、JSON 降级协议、离线模板 Copilot
+│   ├── agent.js               8 个内置风格 Skill、系统提示、11 个工具、云端多轮 Agent Loop、JSON 降级协议、离线模板 Copilot
 │   ├── present.jsx            编辑器内演示浮层（iframe 封装 + 全屏/退出）
 │   ├── icons.jsx              内置 80+ 线性 SVG 图标
 │   ├── utils.js               HTML 清洗、转义、Markdown 渲染、文件读写、剪贴板/下载等
-│   ├── styles.css             深色专业工作台设计系统（约 1900 行，响应式）
+│   ├── styles.css             深色专业工作台设计系统（约 1900 行，含文稿转 PPT 与 Skill Market 样式，响应式）
 │   └── components/
 │       ├── Canvas.jsx         固定舞台画布：选择/拖动/吸附/缩放/行内改字/框选/AI 区域/动画预览/缩略图同步
 │       ├── SlideRail.jsx      缩略图列表与拖拽排序
@@ -275,16 +313,22 @@ PowerHTML/
 │       ├── AIPanel.jsx        AI 创作台：上下文、对话流、流式状态、附件、动作回执、记忆入口
 │       ├── Modals.jsx         通用 Modal、模板库、模板工坊、主题、导出、设置
 │       ├── HtmlImportModal.jsx HTML 导入弹窗：拖拽选文件、素材多选、选择器、分页列表与实时预览
-│       └── MoreModals.jsx     技能中心、项目记忆、历史、项目中心、快捷键
+│       ├── DocDeckModal.jsx   文稿转 PPT 四步向导：上传/粘贴/重构 → Skill 配置与实时预览 → 选项 → 结果预览与应用
+│       ├── SkillSamplePreview.jsx  16:9 技能效果样例预览（挂在弹窗卡片中，按容器宽度缩放）
+│       ├── SkillsModal.jsx    Skill Market + 内置技能 + 已安装管理（作用说明、样例、刷新市场、更新全部、自定义 URL 安装）
+│       └── MoreModals.jsx     项目记忆、历史、项目中心、快捷键（及旧版技能弹窗 LegacySkillsModal 兼容导出）
 ├── scripts/
-│   ├── test-e2e.mjs           20 步端到端自动化测试（Playwright + 本地 Edge + 隔离数据目录）
+│   ├── test-e2e.mjs           21 步端到端自动化测试（Playwright + 本地 Edge + 隔离数据目录 + Mock LLM）
 │   ├── test-import.mjs        8 步 HTML 导入/分页/编辑/追加/导出/持久化端到端测试
+│   ├── test-extract.mjs       23 项 DOCX / PPTX / PDF / MD / TXT / HTML 解析与错误处理测试
+│   ├── test-docdeck.mjs       46 项文稿转 PPT 引擎 + 推荐 + AI Mock + Skill Market API 测试（无外网）
 │   ├── test-desktop.mjs       打包后 Windows 桌面版 CDP 冒烟测试
 │   ├── mock-llm.mjs           本地 OpenAI 兼容流式 Mock 模型（3 轮工具循环 / 错误模拟 / 纯文本模式）
 │   ├── package-win.mjs        Windows 桌面版打包脚本（@electron/packager + zip）
 │   └── make-icon.py           图标生成脚本（build/icon.ico、build/icon.png、public/favicon.png）
 ├── build/icon.ico             应用图标
 ├── docs/RESEARCH.md           GitHub 调研与复用说明
+├── docs/DOCDECK.md            文稿转 PPT 与 Skill Market 设计 / 接口 / 规则 / 测试说明
 ├── docs/screenshots/          自动化测试生成的产品截图
 ├── video/                     项目介绍视频工程（源码 / 旁白 / 配乐 / 成片 / 文档）
 ├── dist/                      前端构建产物
@@ -302,6 +346,10 @@ PowerHTML/
 - **AI 与 UI 解耦**：`runCloudAgent(ctx)` 只通过 `ctx` 注入 `mutate / getProject / lastHistoryId / setCurrentSlideId / undo / redo`，工具执行全部走与手动编辑相同的 mutate 通道，因此自动拥有历史快照、撤销、持久化与回滚能力。
 - **演示运行时同源**：编辑器内演示与导出 HTML 共用 `exportRuntime` 字符串；`export.js` 内联 `engine.js` 时去掉 `import/export` 语句，保证行为一致。
 - **服务端代理**：前端不直接请求模型厂商域名，统一走本地 `/api/ai/chat` SSE 代理，规避浏览器 CORS 并统一错误透传；本地 `localhost / 127.0.0.1 / ::1` 地址免 API Key（适配 Ollama / LM Studio / 本地 Mock）。
+- **文稿转 PPT 双引擎**：`generateDocumentDeck` 是新项目生成与当前项目重构的唯一入口——`aiEnabled` 时先调 `generateDeckWithAI`（严格 JSON schema → 字段校验裁剪 → 强制首尾封面 / 结尾 → 页数上限），任何异常（含非法 JSON、上游报错）都回退 `buildOfflineDeck` 并在结果里带 `warning`；离线引擎完全由确定性规则驱动，无 Key 可用、可测试、可复现。生成结果统一落到项目现有数据模型（`slides[].kind/html/notes/animations`、`theme`、`enabledSkillIds`、`memory`、`generatedFrom`），因此后续编辑、撤销、演示、导出无需任何特殊分支。
+- **风格即数据**：自然语言与 Skill 都先归一为 `{ themeId, overrides, preferLayouts, styleText, promptFragments }` 风格计划，实时预览、离线模板、AI 提示词、项目记忆全部消费同一份计划，避免「预览与生成不一致」；覆盖参数沿用主题系统的 5 个维度（强调色 / 背景色 / 正文色 / 字体气质 / 圆角 / 密度），不改主题本体。
+- **Skill Market 可降级**：市场缓存 `data/skill-market.json`；刷新时精选元数据与搜索发现各自 `Promise.allSettled`，部分失败只记入 `lastError`，全部失败仍返回 4 个精选基线；已安装技能在刷新时按 `pushed_at` 差异自动更新。下载优先 GitHub Contents API、失败降级 raw，超时覆盖响应体阶段，解决直连 `raw.githubusercontent.com` 在部分网络下挂起的问题。
+- **文档解析零重依赖**：DOCX / PPTX 用 `node:zlib` + 手写 OOXML 解析替代 `mammoth` / LibreOffice，PDF 仅引入 `pdfjs-dist` legacy build；服务端与前端共享同一份 `blocks` 结构，不依赖系统已安装 Office。
 
 ---
 
@@ -309,10 +357,11 @@ PowerHTML/
 
 ```bash
 npm run build
-npm run test:e2e
+npm run test:unit     # 解析 23 项 + 文稿转 PPT / Skill Market 46 项（无浏览器、无外网）
+npm run test:e2e      # 21 步浏览器端到端（需先 build）
 ```
 
-`scripts/test-e2e.mjs` 会启动独立数据目录的本地服务与 `mock-llm.mjs`，用无头 Edge（Playwright）跑完整 20 步：
+`scripts/test-e2e.mjs` 会启动独立数据目录的本地服务与 `mock-llm.mjs`，用无头 Edge（Playwright）跑完整 21 步：
 
 1. 首屏加载与 9 页示例项目
 2. 缩略图与 Ctrl+↑/↓ 切页
@@ -324,18 +373,30 @@ npm run test:e2e
 6. 代码页 CodeMirror 编辑 HTML → 应用 → 撤销
 7. 动画面板清空、自动编排、撤销恢复
 8. 模板库 15 种版式并插入页面、撤销
-9. 主题切换墨刊并验证主题变量、撤销恢复
+9. 主题弹窗切换墨刊并验证主题变量、撤销恢复
 10. 模板工坊生成整套演示、撤销恢复（含项目名）
 11. 项目级记忆手动新增、保存、计数更新
 12. Mock LLM 3 轮工具调用（get_slide → update_slide + remember_fact → 总结），验证画布出现标记、动作回执、记忆写入、按消息回滚精确恢复
 13. 上游 500 错误提示气泡与「打开连接设置」
 14. 编辑器内演示 iframe：`window.__phtml` 翻页、总览、跳过动画、退出
 15. 导出独立 HTML 下载：断言无外链脚本/样式/CDN；新页面 `file://` 离线打开，翻页、总览、跳页、零外部请求、零报错
-16. 设置、技能（内置 3 / 目录 4）、快捷键、项目中心弹窗
+16. 设置、Skill Market（默认市场页：4 个精选技能卡片均含「作用」与 16:9 样例、刷新/筛选/搜索；内置 8 个技能与 8 个样例；已安装 / 自定义 URL 安装区）、快捷键、项目中心弹窗
 17. 无 Key 离线模板 Agent（「新增一页流程页」）生成新页、撤销、检查持久化（页面/记忆/历史/对话）
-18. 运行期无未预期 console/page error
+18. 文稿转 PPT：粘贴 Markdown → 本地解析 → 本地推荐与 AI 搭配入口 → 选择 / 替换 Skill → 风格预设与中文实时预览 → 离线生成（7 页左右）→ 应用并打开新项目（API 校验 `generatedFrom` / `enabledSkillIds` / `data-pid`）→ 重构当前项目（API 校验历史含「文稿重构」）→ Ctrl+Z 撤销恢复原页数
+19. 运行期无未预期 console/page error
 
-测试输出位于 `test-artifacts/`：`e2e-report.json`、`export-standalone.html` 与步骤截图（同步精选到 `docs/screenshots/`）。
+测试输出位于 `test-artifacts/`：`e2e-report.json`、`export-standalone.html` 与步骤截图（同步精选到 `docs/screenshots/`，包括 `23-skill-market.png`、`24-docdeck-style.png`、`25-docdeck-result.png`、`26-docdeck-applied.png`、`27-docdeck-refactored.png`）。
+
+专项测试（均不依赖浏览器与外网）：
+
+- `npm run test:extract`（`scripts/test-extract.mjs`，23 项）：DOCX（标题样式 / 段落 / 列表 / 表格）、PPTX（幻灯片 / 备注 / 表格）、PDF（正文 / 标题 / 加密 / 损坏）、Markdown、TXT、HTML 解析，旧版 `.doc / .ppt` 提示与损坏 PDF 拒绝。
+- `npm run test:docdeck`（`scripts/test-docdeck.mjs`，46 项）：
+  - **风格**：自然语言主题 / 颜色 / 衬线 / 等宽 / 圆角 / 密度识别，Skill 主题与多 Skill 覆盖合并，显式风格词才覆盖 Skill 主题，非法主题回退；
+  - **指标提取**：百分比 / 量词 / 年份过滤 / 否定语境 / 去重；
+  - **离线引擎**：真实 Markdown 解析结果 → 7 页论文演示（cover → agenda → statement / process / bars / table → closing），逐条校验 `pageMode` 6 / 4 页、关闭动画与备注、PPTX 按原幻灯片映射、14 小节长文稿页数上限、空文稿与对比版式；
+  - **推荐**：论文 / 教学 / 技术 / 品牌 / 设计场景匹配，空技能列表优雅返回；AI 搭配 Mock 成功解析、过滤非法 id、失败降级本地推荐；
+  - **AI 深度改写 Mock**：合法 JSON 四页生成并保留原文数据与备注；缺封面 / 结尾自动补全；未知版式回退 `statement`、超长标题裁剪、中途 `cover` 不重复；`pageMode=4` 裁剪 8 页并保留结尾；非法 JSON 与页数不足抛错；统一入口在 AI 成功与失败降级两条路径下校验 `source / warning / generatedFrom / enabledSkillIds / memory`；
+  - **HTTP API + Skill Market**（通过 `startServer({ marketFetch, githubFetch })` 注入 GitHub Mock）：`/api/extract` 成功 / 400 / 422；`/api/skills` 无缓存基线（4 个精选，每项有 `purpose` 与 `sample`）；刷新全失败仍 200 返回基线 + `lastError`；刷新成功更新精选元数据并从搜索发现相关仓库（过滤无关仓库）；`{marketId}` 安装发现的技能写入 `skills/<id>.json`；上游 `pushed_at` 变化后刷新自动更新（`autoUpdated`）；`update-all`；删除与 404 / 400 校验。
 
 HTML 导入专项测试（`npm run test:import`，独立夹具位于 `test-artifacts/import-fixtures/`）覆盖 8 步：
 
@@ -350,8 +411,8 @@ HTML 导入专项测试（`npm run test:import`，独立夹具位于 `test-artif
 
 其他已验证项：
 
-- GitHub 技能下载安装：`POST /api/skills/install {id:"beautiful-html-templates"}` 成功从 GitHub 拉取并写入本地，`GET /api/skills` 可见、`DELETE` 可移除。
-- Mock LLM 模拟真实 OpenAI SSE 流式工具调用分片，不消耗外部 token。
+- GitHub 技能真实网络下载：`POST /api/skills/market/refresh` 在开发机网络下 4 秒左右返回 12 条目录（4 精选 + 8 发现，`sources.meta/search` 均为 ok）；`POST /api/skills/install {marketId:"frontend-slides"}` 约 5.5 秒安装成功（5 个文件、`entryType: curated`）；`POST /api/skills/update-all` 约 1 秒；`DELETE` 正常。下载优先 GitHub Contents API，避免本机网络直连 `raw.githubusercontent.com` 超时。
+- Mock LLM 模拟真实 OpenAI SSE 流式工具调用分片，不消耗外部 token；`test:docdeck` 另用 `fetch` Mock 验证 AI 深度改写与 AI 技能搭配的成功 / 失败降级路径。
 - Windows 桌面版打包与启动：`npm run package:win` 生成 `release/PowerHTML/Power HTML.exe` 与 zip；`npm run test:desktop` 使用隔离临时数据目录启动打包后的 exe 并通过 CDP 验证应用加载、Electron 44.4.5 运行时、9 页示例、`window.powerhtml.isDesktop === true`、preload 三个接口（`saveFile` / `openTextFile` / `appInfo`）、打开「导入 HTML」弹窗上传本地 HTML 自动识别 2 页并实时预览（不落盘）、无 console/page 报错，截图见 `docs/screenshots/19-desktop.png`。
 
 ---
@@ -380,7 +441,8 @@ npm run build         # 构建前端
 npm run start         # 浏览器版本地服务（默认 4173）
 npm run desktop       # 构建并以 Electron 开发方式启动桌面窗口
 npm run package:win   # 打包 Windows 绿色版到 release/PowerHTML/ 并生成 zip
-npm run test:e2e      # 浏览器端到端测试（20 步）
+npm run test:unit     # 解析（23 项）+ 文稿转 PPT / Skill Market（46 项）专项测试
+npm run test:e2e      # 浏览器端到端测试（21 步）
 npm run test:import   # HTML 导入与按页切分端到端测试（8 步）
 npm run test:desktop  # 打包后的 Windows 桌面版 CDP 冒烟测试
 
@@ -399,8 +461,8 @@ npm run render:all    # 时间轴 → 音频 → 双画幅逐帧渲染/编码 �
 
 ## 10. v1 边界与 2.0 规划
 
-- **v1 已交付**：页面级可视化编辑、HTML/CSS 代码编辑、元素动画与顺序、页面切换、8 主题与参数覆盖、15 版式与模板工坊、兼容 OpenAI 的 Agent + 项目级记忆 + 技能、多步历史/撤销/按消息回滚、编辑器内演示、独立 HTML 导出、**HTML 文件导入与按页切分编辑**（自动识别 / 自定义选择器 / 素材内联 / 追加导入 / 原貌保留与二次编辑）、项目中心与 JSON 导入导出、Windows 桌面版 + 本地浏览器版。
-- **v1 不包含**（按设计稿确认）：PDF / PNG / PPTX 导出、多人实时协作、云端账号同步。
+- **v1 已交付**：页面级可视化编辑、HTML/CSS 代码编辑、元素动画与顺序、页面切换、8 主题与参数覆盖、15 版式与模板工坊、兼容 OpenAI 的 Agent + 项目级记忆 + 技能、多步历史/撤销/按消息回滚、编辑器内演示、独立 HTML 导出、**HTML 文件导入与按页切分编辑**（自动识别 / 自定义选择器 / 素材内联 / 追加导入 / 原貌保留与二次编辑）、**文稿 / 论文 / 文章 / PPT 一键生成与重构 HTML 演示**（DOCX / PPTX / PDF / MD / TXT / HTML 解析、多风格 Skill + 自然语言融合、AI 帮挑与 AI 深度改写、离线结构化引擎、可撤销重构）、**Skill Market**（作用说明 + 16:9 样例、GitHub 发现、6 小时定时刷新与自动更新、自定义仓库安装）、项目中心与 JSON 导入导出、Windows 桌面版 + 本地浏览器版。
+- **v1 不包含**（按设计稿确认）：PDF / PNG / PPTX 导出、多人实时协作、云端账号同步；文稿转 PPT 为「导入 / 生成」方向，不提供 PPTX 导出；扫描版 PDF 不做 OCR，旧版 `.doc / .ppt` 需先另存为 OOXML 格式。
 - **2.0 规划**：按设计稿加入 **视频编辑器** 能力——时间轴轨道、关键帧、音视频素材与旁白、镜头转场与录屏/配音导出，把「静态演示」扩展为「可播放的知识视频」。
 
 ---

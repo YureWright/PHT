@@ -5,6 +5,11 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { exec } from 'node:child_process';
+import { extractDocument } from './extract.mjs';
+import { SKILL_CATALOG, guessMarketProfile } from './skill-catalog.mjs';
+import { createMarketService } from './market.mjs';
+
+export { SKILL_CATALOG };
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -17,61 +22,6 @@ const DEFAULT_CONFIG = {
   temperature: 0.4,
   updatedAt: null,
 };
-
-export const SKILL_CATALOG = [
-  {
-    id: 'frontend-slides',
-    name: 'Frontend Slides',
-    repo: 'zarazhangrui/frontend-slides',
-    repoUrl: 'https://github.com/zarazhangrui/frontend-slides',
-    branch: 'main',
-    path: '',
-    files: ['SKILL.md', 'STYLE_PRESETS.md', 'animation-patterns.md', 'viewport-base.css', 'html-template.md'],
-    license: 'MIT',
-    description: '把任意主题变成电影感 HTML 演示：视觉风格发现、34 套设计系统、严格的 16:9 视口适配。',
-    tags: ['视觉风格', '版式', '动效'],
-    accent: '#FF7A59',
-  },
-  {
-    id: 'guizang-ppt-skill',
-    name: '归藏 PPT Skill',
-    repo: 'op7418/guizang-ppt-skill',
-    repoUrl: 'https://github.com/op7418/guizang-ppt-skill',
-    branch: 'main',
-    path: '',
-    files: ['SKILL.md', 'references/components.md', 'references/layouts-swiss.md', 'references/themes-swiss.md', 'references/checklist.md'],
-    license: '见仓库',
-    description: '电子杂志 × 电子墨水与瑞士国际主义两套视觉系统，内置演讲者模式与版式校验规范。',
-    tags: ['瑞士风', '杂志风', '演讲'],
-    accent: '#E23D28',
-  },
-  {
-    id: 'beautiful-html-templates',
-    name: 'Beautiful HTML Templates',
-    repo: 'zarazhangrui/beautiful-html-templates',
-    repoUrl: 'https://github.com/zarazhangrui/beautiful-html-templates',
-    branch: 'main',
-    path: '',
-    files: ['README.md'],
-    license: '见仓库',
-    description: '34 套大胆的 HTML 设计系统：从 Neo-Grid Bold 到 Editorial Tri-Tone 的视觉语言库。',
-    tags: ['模板', '风格库'],
-    accent: '#F0C43C',
-  },
-  {
-    id: 'pptist',
-    name: 'PPTist 功能对标',
-    repo: 'pipipi-pikachu/PPTist',
-    repoUrl: 'https://github.com/pipipi-pikachu/PPTist',
-    branch: 'master',
-    path: '',
-    files: ['README.md'],
-    license: 'AGPL-3.0（仅作功能对标，不复制代码）',
-    description: 'Web 幻灯片编辑器功能标杆：元素编辑、吸附对齐、历史记录、动画、演讲者视图。',
-    tags: ['功能对标', '编辑体验'],
-    accent: '#5B8CFF',
-  },
-];
 
 function nowIso() {
   return new Date().toISOString();
@@ -130,11 +80,20 @@ function parseGithubUrl(input) {
   };
 }
 
-async function fetchWithTimeout(url, options = {}, timeoutMs = 20000) {
+async function fetchWithTimeout(url, options = {}, timeoutMs = 20000, fetchImpl = fetch) {
+  // AbortSignal.timeout 在响应体读取阶段仍然生效（旧实现只覆盖响应头，慢速连接会一直挂起）
+  if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+    try {
+      return await fetchImpl(url, { ...options, signal: AbortSignal.timeout(timeoutMs) });
+    } catch (e) {
+      if (e?.name === 'TimeoutError' || e?.name === 'AbortError') throw new Error(`请求超时（${Math.round(timeoutMs / 1000)}s）`);
+      throw e;
+    }
+  }
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    return await fetch(url, { ...options, signal: ctrl.signal });
+    return await fetchImpl(url, { ...options, signal: ctrl.signal });
   } finally {
     clearTimeout(timer);
   }
@@ -147,6 +106,46 @@ async function readTextLimited(res, maxBytes = 420000) {
   return buf.toString('utf8');
 }
 
+/**
+ * 读取 GitHub 仓库中的单个文件。
+ * 优先走 api.github.com/repos/:owner/:repo/contents（国内网络通常比 raw.githubusercontent.com 可达），
+ * API 被限流 / 超时后再降级到 raw.githubusercontent.com。
+ */
+async function fetchGithubFile(owner, repo, branch, relPath, fetchImpl = fetch) {
+  const encodedPath = relPath.split('/').map(encodeURIComponent).join('/');
+  const token = process.env.POWERHTML_GITHUB_TOKEN || process.env.GITHUB_TOKEN || '';
+  const apiHeaders = { 'User-Agent': 'PowerHTML/1.0', Accept: 'application/vnd.github.raw+json' };
+  if (token) apiHeaders.Authorization = `Bearer ${token}`;
+  let apiError = '';
+  try {
+    const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${encodedPath}?ref=${encodeURIComponent(branch)}`;
+    const res = await fetchWithTimeout(apiUrl, { headers: apiHeaders }, 12000, fetchImpl);
+    if (res.ok) {
+      const content = await readTextLimited(res, 360000);
+      if (content && content.trim()) return { ok: true, content, via: 'api' };
+      apiError = '空文件';
+    } else if (res.status === 404) {
+      return { ok: false, status: 404, error: 'HTTP 404' };
+    } else {
+      apiError = res.status === 403 ? 'HTTP 403（API 可能已限流）' : `HTTP ${res.status}`;
+    }
+  } catch (e) {
+    apiError = e?.message || 'API 请求失败';
+  }
+  try {
+    const rawUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${encodeURIComponent(branch)}/${encodedPath}`;
+    const res = await fetchWithTimeout(rawUrl, { headers: { 'User-Agent': 'PowerHTML/1.0' } }, 9000, fetchImpl);
+    if (res.ok) {
+      const content = await readTextLimited(res, 360000);
+      if (content && content.trim()) return { ok: true, content, via: 'raw' };
+      return { ok: false, error: '空文件' };
+    }
+    return { ok: false, status: res.status, error: `HTTP ${res.status}（API：${apiError}）` };
+  } catch (e) {
+    return { ok: false, error: `${e?.message || 'raw 请求失败'}（API：${apiError}）` };
+  }
+}
+
 export async function startServer(options = {}) {
   const port = Number.isFinite(options.port) ? options.port : Number(process.env.PORT || 4173);
   const dataDir = options.dataDir || process.env.POWERHTML_DATA_DIR || path.join(process.cwd(), 'data');
@@ -156,6 +155,19 @@ export async function startServer(options = {}) {
   const configPath = path.join(dataDir, 'config.json');
   await fs.mkdir(projectsDir, { recursive: true });
   await fs.mkdir(skillsDir, { recursive: true });
+
+  // 测试 / 特殊网络环境可注入 GitHub 请求实现；默认使用全局 fetch
+  const githubFetch = options.githubFetch || fetch;
+
+  const market = createMarketService({
+    dataDir,
+    installSkill: (body) => installGithubSkill(body),
+    listInstalled: () => listInstalledSkills(),
+    enableTimers: options.enableMarketTimers !== false && process.env.POWERHTML_SKILL_MARKET_AUTO !== '0',
+    fetchImpl: options.marketFetch || fetch,
+    intervalMs: options.marketIntervalMs || Number(process.env.POWERHTML_SKILL_MARKET_INTERVAL_MS) || undefined,
+    initialDelayMs: options.marketInitialDelayMs ?? 4000,
+  });
 
   async function readConfig() {
     try {
@@ -249,10 +261,18 @@ export async function startServer(options = {}) {
   async function installGithubSkill(body) {
     let spec;
     let custom = false;
+    let fromMarket = false;
     if (body?.id) {
       const found = SKILL_CATALOG.find((s) => s.id === body.id);
       if (!found) throw Object.assign(new Error('未找到该技能'), { status: 404 });
       spec = { ...found };
+    } else if (body?.marketId) {
+      const found = (body._entry && body._entry.id === body.marketId)
+        ? body._entry
+        : await market.resolveEntry(body.marketId);
+      if (!found) throw Object.assign(new Error('技能市场中没有找到该技能，请刷新市场后重试'), { status: 404 });
+      spec = { ...found };
+      fromMarket = true;
     } else {
       const parsed = parseGithubUrl(body?.repoUrl);
       if (!parsed) throw Object.assign(new Error('请输入有效的 GitHub 仓库链接，例如 https://github.com/owner/repo'), { status: 400 });
@@ -276,7 +296,7 @@ export async function startServer(options = {}) {
     try {
       const metaRes = await fetchWithTimeout(`https://api.github.com/repos/${owner}/${repo}`, {
         headers: { 'User-Agent': 'PowerHTML/1.0', Accept: 'application/vnd.github+json' },
-      }, 12000);
+      }, 12000, githubFetch);
       if (metaRes.ok) repoInfo = await metaRes.json();
     } catch {
       /* GitHub API 限流或离线时，回退到 raw 拉取 */
@@ -293,24 +313,17 @@ export async function startServer(options = {}) {
     let fetched = [];
     let lastError = null;
     for (const branch of branches) {
-      const attempt = [];
-      for (const rel of files) {
-        let rawRel = rel;
-        // 自定义仓库 URL 含 tree 路径时，文件列表已经带前缀
-        const rawUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${encodeURIComponent(branch)}/${rawRel.split('/').map(encodeURIComponent).join('/')}`;
-        try {
-          const res = await fetchWithTimeout(rawUrl, { headers: { 'User-Agent': 'PowerHTML/1.0' } }, 15000);
-          if (!res.ok) {
-            lastError = `HTTP ${res.status} · ${rel}`;
-            continue;
-          }
-          const content = await readTextLimited(res, 360000);
-          if (content && content.trim()) attempt.push({ path: rel, content, size: content.length });
-        } catch (e) {
-          lastError = e?.message || '网络请求失败';
-        }
-      }
+      // 同一分支下并行拉取 SKILL.md / README.md，单个文件超时不影响其它文件
+      const results = await Promise.all(files.map(async (rel) => {
+        const r = await fetchGithubFile(owner, repo, branch, rel, githubFetch);
+        if (r.ok) return { path: rel, content: r.content, size: r.content.length };
+        lastError = `${r.error || '下载失败'} · ${rel}`;
+        return null;
+      }));
+      const attempt = results.filter(Boolean);
       if (attempt.length) {
+        // 保持 SKILL.md 在前，其余按原顺序
+        attempt.sort((a, b) => (/SKILL\.md$/i.test(b.path) ? 1 : 0) - (/SKILL\.md$/i.test(a.path) ? 1 : 0));
         fetched = attempt;
         resolvedBranch = branch;
         break;
@@ -323,23 +336,42 @@ export async function startServer(options = {}) {
     const fm = parseFrontmatter(mainFile.content);
     const cleanRepoDesc = String(repoInfo?.description || '').trim();
     const firstHeading = mainFile.content.match(/^#\s+(.+)$/m)?.[1]?.trim();
+    const useSpecName = Boolean(body?.id || body?.marketId || fromMarket);
+    const displayName = (useSpecName ? (spec.name || '') : (fm.name || (firstHeading && firstHeading.length < 32 ? firstHeading : spec.name))) || spec.name || 'GitHub 技能';
+    const rawDesc = spec.description || cleanRepoDesc || fm.description || '来自 GitHub 的开源设计 / 演示技能。';
+    const guessed = guessMarketProfile({ name: displayName, description: rawDesc, topics: spec.topics || [], id: spec.repo });
+    const styleProfile = spec.styleProfile
+      ? { themeId: spec.styleProfile.themeId, overrides: spec.styleProfile.overrides || {}, preferLayouts: spec.styleProfile.preferLayouts || guessed.preferLayouts }
+      : { themeId: guessed.themeId, overrides: guessed.overrides || {}, preferLayouts: guessed.preferLayouts };
+    let old = null;
+    try { old = JSON.parse(await fs.readFile(path.join(skillsDir, `${body?.id || body?.marketId || spec.id}.json`), 'utf8')); } catch { /* new install */ }
     const record = {
-      id: body?.id || spec.id,
-      name: (spec.id && !custom ? spec.name : (fm.name || (firstHeading && firstHeading.length < 32 ? firstHeading : spec.name)) || spec.name).slice(0, 60),
+      id: body?.id || body?.marketId || spec.id,
+      name: String(displayName).slice(0, 60),
       repo: spec.repo,
       repoUrl: spec.repoUrl,
       sourceUrl: custom ? `${spec.repoUrl}${spec.path ? `/tree/${resolvedBranch}/${spec.path}` : ''}` : spec.repoUrl,
       branch: resolvedBranch,
       path: spec.path || '',
-      description: spec.description || cleanRepoDesc || fm.description || '来自 GitHub 的开源设计 / 演示技能。',
+      description: rawDesc,
+      purpose: spec.purpose || `开源设计 / 演示技能：${rawDesc}`,
       tags: spec.tags || ['GitHub 自定义'],
+      category: spec.category || (custom ? '自定义 GitHub' : 'GitHub 技能'),
       license: repoInfo?.license?.spdx_id && repoInfo.license.spdx_id !== 'NOASSERTION' ? repoInfo.license.spdx_id : spec.license,
-      stars: repoInfo?.stargazers_count || null,
-      accent: spec.accent || '#8B7CFF',
+      stars: repoInfo?.stargazers_count ?? spec.stars ?? old?.stars ?? null,
+      accent: spec.accent || old?.accent || guessed.accent || '#8B7CFF',
       kind: 'github',
+      source: custom ? 'custom' : 'market',
+      entryType: spec.entryType || (custom ? 'custom' : 'curated'),
+      discovered: Boolean(spec.discovered),
+      featured: Boolean(spec.featured),
+      styleProfile,
+      sample: spec.sample || old?.sample || guessed.sample || null,
+      upstreamPushedAt: spec.pushedAt || repoInfo?.pushed_at || old?.upstreamPushedAt || null,
+      autoUpdate: old?.autoUpdate !== false,
       files: fetched,
       mainFile: mainFile.path,
-      installedAt: nowIso(),
+      installedAt: old?.installedAt || nowIso(),
       updatedAt: nowIso(),
     };
     await fs.writeFile(path.join(skillsDir, `${record.id}.json`), JSON.stringify(record), 'utf8');
@@ -520,12 +552,83 @@ export async function startServer(options = {}) {
     }
   });
 
-  // ---------- GitHub 设计技能 ----------
+  // ---------- 原文件解析（文稿 / 论文 / 文章 / PPT） ----------
+  app.post('/api/extract', async (req, res) => {
+    try {
+      const { fileName, dataBase64, mime } = req.body || {};
+      if (!fileName || !dataBase64) return res.status(400).json({ error: { message: '缺少文件内容' } });
+      const b64 = String(dataBase64).replace(/^data:[^,]*,/, '');
+      const buffer = Buffer.from(b64, 'base64');
+      const doc = await extractDocument({ fileName, buffer, mime });
+      res.json({ ok: true, document: doc });
+    } catch (e) {
+      res.status(422).json({ error: { message: e?.message || '文件解析失败' } });
+    }
+  });
+
+  // ---------- Skill Market（精选 GitHub 技能 + 定期刷新 / 自动更新） ----------
+  async function skillsPayload(extra = {}) {
+    const installed = await listInstalledSkills();
+    const pkg = await market.getPackage();
+    const { entries, ...rest } = pkg;
+    return {
+      catalog: entries,
+      installed,
+      market: {
+        ...(pkg.status || {}),
+        updatedAt: pkg.updatedAt || null,
+        lastCheckedAt: pkg.lastCheckedAt || null,
+        lastError: pkg.lastError || null,
+        sources: pkg.sources || null,
+        intervalMs: pkg.status?.intervalMs || market.intervalMs,
+      },
+      ...extra,
+    };
+  }
+
   app.get('/api/skills', async (_req, res) => {
     try {
-      res.json({ catalog: SKILL_CATALOG, installed: await listInstalledSkills() });
+      res.json(await skillsPayload());
     } catch (e) {
       res.status(500).json({ error: { message: e.message } });
+    }
+  });
+
+  app.post('/api/skills/market/refresh', async (req, res) => {
+    try {
+      const pkg = await market.refresh({ trigger: req.body?.trigger === 'schedule' ? 'schedule' : 'manual', skipAutoUpdate: req.body?.skipAutoUpdate === true });
+      const installed = await listInstalledSkills();
+      const status = market.statusOf(pkg);
+      res.json({
+        catalog: pkg.entries,
+        installed,
+        market: { ...status, updatedAt: pkg.updatedAt || nowIso(), lastCheckedAt: pkg.lastCheckedAt || nowIso(), lastError: pkg.lastError || null, sources: pkg.sources || null },
+        autoUpdated: pkg.autoUpdated || [],
+        lastError: pkg.lastError || null,
+      });
+    } catch (e) {
+      res.status(502).json({ error: { message: e.message || '刷新技能市场失败' } });
+    }
+  });
+
+  app.post('/api/skills/update-all', async (_req, res) => {
+    try {
+      const installed = await listInstalledSkills();
+      const updated = [];
+      const failed = [];
+      for (const rec of installed) {
+        if (!rec?.repo) continue;
+        try {
+          const body = rec.source === 'custom' ? { repoUrl: rec.sourceUrl || rec.repoUrl } : { marketId: rec.id };
+          const next = await installGithubSkill(body);
+          updated.push({ id: next.id, name: next.name, updatedAt: next.updatedAt });
+        } catch (e) {
+          failed.push({ id: rec.id, name: rec.name, message: e?.message || '更新失败' });
+        }
+      }
+      res.json({ updated, failed, installed: await listInstalledSkills() });
+    } catch (e) {
+      res.status(500).json({ error: { message: e.message || '更新已安装技能失败' } });
     }
   });
 
@@ -569,6 +672,8 @@ export async function startServer(options = {}) {
   });
   const actualPort = server.address().port;
   const url = `http://127.0.0.1:${actualPort}`;
+  const stopMarket = market.startSchedule();
+  server.on('close', () => { try { stopMarket(); } catch { /* ignore */ } });
   if (!options.silent && !process.env.POWERHTML_DESKTOP) {
     console.log(`\n  Power HTML server · ${url}`);
     console.log(`  data: ${dataDir}`);
@@ -581,7 +686,7 @@ export async function startServer(options = {}) {
       console.log('  开发模式：另开终端执行 npm run dev:client，然后访问 http://127.0.0.1:5173');
     }
   }
-  return { server, app, port: actualPort, url, dataDir };
+  return { server, app, port: actualPort, url, dataDir, market };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename)) {

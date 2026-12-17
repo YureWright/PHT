@@ -129,6 +129,7 @@ async function main() {
     /^\/scripts($|\/)/,
     /^\/test-artifacts($|\/)/,
     /^\/docs($|\/)/,
+    /^\/video($|\/)/,
     /^\/data($|\/)/,
     /^\/release($|\/)/,
     /^\/\.git($|\/)/,

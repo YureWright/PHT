@@ -61,6 +61,11 @@ export const saveSettings = (patch) => apiPut('/api/settings', patch).then((d) =
 export const getSkills = () => apiGet('/api/skills');
 export const installSkill = (payload) => apiPost('/api/skills/install', payload).then((d) => d.skill);
 export const removeSkill = (id) => apiDelete(`/api/skills/${encodeURIComponent(id)}`);
+export const refreshSkillMarket = () => apiPost('/api/skills/market/refresh', {});
+export const updateAllSkills = () => apiPost('/api/skills/update-all', {}).then((d) => d);
+
+// ---------- 文稿解析（文稿 / 论文 / PPT → HTML PPT）----------
+export const extractDocument = (payload) => apiPost('/api/extract', payload).then((d) => d.document);
 
 // ---------- AI 流式调用 ----------
 /**

@@ -165,6 +165,21 @@
   - 编辑器画布预览与 `exportRuntime` 演示/导出共用同一引擎代码（导出时内联并去除模块语法），保证所见即所得；
   - 动画参数（时长、延迟、缓动、强度、触发方式）全部可配置并随项目持久化。
 
+### 2.10 文稿转 PPT 与 Skill Market（v1 扩展）
+
+**问题**：用户手里是成稿的论文 / 报告 / 文章 / PPT，只想要「一键成演示」，而不是从空白页开始；同时希望风格可复用、可搭配、可持续从社区更新。
+
+**方案调研（公开文档与常见实践）**：
+
+- **DOCX / PPTX 解析**：常见 Web 方案基于 ZIP 容器 + OOXML（`w:document` / `a:p` / `a:tbl` 等）解包读取；引入 `mammoth` 等重依赖虽能转 HTML，但会丢失原始标题层级与表格结构，且 Office 文档解析对轻量产品来说只需标题 / 段落 / 列表 / 表格 / 备注五类语义块。PPTist（AGPL-3.0）等项目的 PPTX 导入思路仅作功能对标，不复制代码。
+- **PDF 解析**：`pdf.js`（Mozilla）提供 Node 端 legacy build，可按文本内容与行高 / 字号重建段落与标题；`pdf-parse` 等封装同样基于它。本机 Node 22 环境下选用 `pdfjs-dist@4.10.38` legacy build，按文本行与字号方差区分标题 / 正文，扫描版 PDF 无文本层时明确返回错误提示。
+- **Markdown / TXT / HTML**：沿用「标题 + 段落 + 列表 + 表格」统一 `blocks` 中间表示，生成引擎与来源格式解耦；不把 HTML 原样式带进生成流程（原样式复用走 4.8 的「导入 HTML」）。
+- **风格 Skill 与 Skill 文档**：Frontend Slides 的「先发现视觉风格，再从设计系统挑选」思路被复用为「自然语言风格推断 + 多 Skill 风格合成」；归藏 PPT Skill 的电子杂志视觉语法、Beautiful HTML Templates 的多套设计系统被抽象为 `styleProfile { themeId, overrides, preferLayouts }` 与 `sample { kind, content }`（16:9 样例），使任何 GitHub 技能都能被映射到本项目的 8 套主题与 15 种版式；市场条目与内置技能统一为「作用 + 样例 + 可开关」。
+- **GitHub Skill Market**：GitHub Search API 按关键词发现相关仓库（按 stars 排序，过滤归档 / 禁用 / stars < 8 / 不相关仓库），Contents API 取 `SKILL.md` / `README.md`（`Accept: application/vnd.github.raw+json`，未认证限额 60 次/小时，配置 `GITHUB_TOKEN` 提升至 5000 次/小时）；定时器每 6 小时刷新缓存并对已安装且 `pushed_at` 变化的技能自动重装，离线 / 限流 / 超时时回退缓存或 4 个精选基线。`raw.githubusercontent.com` 在部分网络下直连易挂起，因此采用「Contents API 优先、raw 降级、`AbortSignal.timeout` 覆盖响应体读取」的策略。
+- **离线结构化 vs AI 改写**：纯 AI 生成在无 Key、限流、JSON 不合法时会彻底失败；因此采用「离线规则引擎兜底 + AI 可选增强」双引擎，AI 输出必须通过 schema 规整（未知版式回退、字段裁剪、强制封面 / 结尾、页数上限），失败时在结果页明示降级原因。
+
+**Power HTML 的落地**：`server/extract.mjs`、`server/skill-catalog.mjs`、`server/market.mjs`、`src/docDeck.js`、`src/components/DocDeckModal.jsx`、`src/components/SkillSamplePreview.jsx`、`src/components/SkillsModal.jsx`；详细规则与接口见 [`docs/DOCDECK.md`](DOCDECK.md)。
+
 ---
 
 ## 3. 关键设计选择与理由
@@ -180,6 +195,10 @@
 | 设计扩展 | 硬编码模板 | **内置技能 + GitHub 技能目录 + 自定义仓库 URL** | 持续吸纳社区设计规范，不改代码即可升级 AI 设计能力 |
 | 导出范围 | 多格式导出 | **仅独立 HTML + 演示模式（v1 按设计确认）** | 聚焦 HTML 原生优势：单文件、离线、零依赖；避免 PDF/PNG 渲染一致性陷阱 |
 | 已有 HTML 复用 | 重新生成 / 转成场景图丢弃样式 | **按页切分 + raw 隔离原样保留 + 自定义选择器兜底 + 导入后沿用 data-pid 编辑** | 保留原设计资产，同时不另起一套编辑器；无法自动判断的结构交给用户一行 CSS 选择器 |
+| 文稿一键成演示 | 固定模板 / 纯 AI 生成 | **离线结构化引擎 + 可选 AI 深度改写，异常自动降级并明示** | 无 Key 可用、结果可复现；AI 负责文案提炼，规则引擎保证永远有可编辑成片 |
+| 风格 Skill | 仅 Prompt 文本 / 仅主题 | **purpose + 16:9 sample + styleProfile（theme / overrides / preferLayouts）** | 用户能先看效果再选；风格可叠加、可由自然语言覆盖；同一份计划驱动预览、离线生成与 AI |
+| Skill Market | 写死技能列表 | **精选 + GitHub 搜索发现 + 6 小时缓存刷新 + 安装自动更新 + 离线降级** | 技能生态持续更新但不破坏离线可用性；GitHub Contents API 优先解决 raw 超时问题 |
+| 原文件解析 | 依赖 Office / LibreOffice / 重型库 | **自写 OOXML + pdfjs-dist legacy + 文本结构解析，统一 blocks** | 零系统依赖、内存解析不落盘；前后端共享一套中间结构 |
 
 ---
 
@@ -189,7 +208,8 @@
 2. **PPTist** 为 AGPL-3.0：本项目仅将其作为功能竞品进行交互对标；未复制其源代码、样式表、模板或资源文件；未在构建产物中包含其任何文件。
 3. **reveal.js / Slidev / Frontend Slides / Beautiful HTML Templates / Pi** 为 MIT：本项目借鉴其公开设计思想与交互模式，独立实现全部代码；未直接拷贝其源码文件。HTML 导入仅做公开文件结构格式的互操作识别（如 reveal.js 的 `section` 嵌套约定），不引入其运行时或样式。
 4. **归藏 PPT Skill**：仅在技能目录中提供 GitHub 安装入口；不预置其正文内容。内置技能「归藏视觉语法」为原创摘要。
-5. **通过技能中心安装的内容**：由用户主动触发、服务端实时从原仓库拉取并存放在用户本机数据目录，属于用户本地使用行为；内容许可遵循原仓库，界面与 README 均有提示「请仅安装你信任的公开仓库」。
+5. **通过技能中心 / Skill Market 安装的内容**：由用户主动触发、服务端实时从原仓库拉取并存放在用户本机数据目录，属于用户本地使用行为；内容许可遵循原仓库（市场卡片展示许可与仓库链接），界面与 README 均有提示「请仅安装你信任的公开仓库」。
+6. **pdfjs-dist**（Apache-2.0，Mozilla）作为运行依赖仅用于 PDF 文本层提取；DOCX / PPTX 解析为自写实现，未拷贝第三方解析库代码。
 
 ---
 

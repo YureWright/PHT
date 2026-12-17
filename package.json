@@ -16,11 +16,15 @@
     "desktop": "npm run build && electron .",
     "test:e2e": "node scripts/test-e2e.mjs",
     "test:import": "node scripts/test-import.mjs",
+    "test:extract": "node scripts/test-extract.mjs",
+    "test:docdeck": "node scripts/test-docdeck.mjs",
+    "test:unit": "node scripts/test-extract.mjs && node scripts/test-docdeck.mjs",
     "test:desktop": "node scripts/test-desktop.mjs",
     "package:win": "node scripts/package-win.mjs"
   },
   "dependencies": {
-    "express": "^4.21.2"
+    "express": "^4.21.2",
+    "pdfjs-dist": "^4.10.38"
   },
   "devDependencies": {
     "@codemirror/commands": "^6.8.0",
