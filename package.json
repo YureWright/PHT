@@ -1,0 +1,41 @@
+{
+  "name": "power-html",
+  "productName": "Power HTML",
+  "version": "1.0.0",
+  "description": "Power HTML — 专业 HTML 演示文稿创作与编辑工作台",
+  "author": "Power HTML Studio",
+  "license": "MIT",
+  "main": "electron/main.cjs",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -k -n SERVER,WEB -c magenta,cyan \"node server/index.mjs\" \"vite --host 127.0.0.1\"",
+    "dev:server": "node server/index.mjs",
+    "dev:client": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "start": "node server/index.mjs",
+    "desktop": "npm run build && electron .",
+    "test:e2e": "node scripts/test-e2e.mjs",
+    "test:import": "node scripts/test-import.mjs",
+    "test:desktop": "node scripts/test-desktop.mjs",
+    "package:win": "node scripts/package-win.mjs"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@codemirror/commands": "^6.8.0",
+    "@codemirror/lang-html": "^6.4.9",
+    "@codemirror/language": "^6.10.8",
+    "@codemirror/state": "^6.5.0",
+    "@codemirror/view": "^6.36.2",
+    "@electron/packager": "^20.3.1",
+    "@lezer/highlight": "^1.2.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.2",
+    "electron": "44.4.5",
+    "playwright-core": "^1.66.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "vite": "^6.1.0"
+  }
+}

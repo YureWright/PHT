@@ -1,0 +1,12 @@
+node_modules/
+data/
+test-artifacts/
+*.log
+.DS_Store
+Thumbs.db
+.vite/
+__pycache__/
+*.pyc
+release/
+dist/
+.vscode/
