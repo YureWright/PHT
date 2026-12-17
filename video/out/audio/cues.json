@@ -1,0 +1,172 @@
+{
+  "fps": 30,
+  "total": 61.914,
+  "bpm": 110,
+  "beat": 0.5455,
+  "voRegions": [
+    {
+      "id": "hook",
+      "start": 0.32,
+      "dur": 6.792,
+      "peak": 0.614
+    },
+    {
+      "id": "intro",
+      "start": 7.692,
+      "dur": 5.808,
+      "peak": 0.583
+    },
+    {
+      "id": "edit",
+      "start": 14.14,
+      "dur": 8.136,
+      "peak": 0.544
+    },
+    {
+      "id": "motion",
+      "start": 22.916,
+      "dur": 6.936,
+      "peak": 0.59
+    },
+    {
+      "id": "ai",
+      "start": 30.492,
+      "dur": 10.344,
+      "peak": 0.554
+    },
+    {
+      "id": "import",
+      "start": 41.516,
+      "dur": 7.224,
+      "peak": 0.637
+    },
+    {
+      "id": "outro",
+      "start": 49.38,
+      "dur": 9.984,
+      "peak": 0.672
+    }
+  ],
+  "cues": [
+    {
+      "t": 7.372,
+      "kind": "scene-cut",
+      "note": "whoosh + impact @7.37s"
+    },
+    {
+      "t": 13.82,
+      "kind": "scene-cut",
+      "note": "whoosh + impact @13.82s"
+    },
+    {
+      "t": 22.596,
+      "kind": "scene-cut",
+      "note": "whoosh + impact @22.60s"
+    },
+    {
+      "t": 30.172,
+      "kind": "scene-cut",
+      "note": "whoosh + impact @30.17s"
+    },
+    {
+      "t": 41.196,
+      "kind": "scene-cut",
+      "note": "whoosh + impact @41.20s"
+    },
+    {
+      "t": 49.06,
+      "kind": "scene-cut",
+      "note": "whoosh + impact @49.06s"
+    },
+    {
+      "t": 16.37,
+      "kind": "ui-click",
+      "note": "click ring"
+    },
+    {
+      "t": 17,
+      "kind": "ui-click",
+      "note": "click ring"
+    },
+    {
+      "t": 17.64,
+      "kind": "ui-click",
+      "note": "click ring"
+    },
+    {
+      "t": 22.776,
+      "kind": "ui-switch",
+      "note": "stat / shot change"
+    },
+    {
+      "t": 24.196,
+      "kind": "ui-switch",
+      "note": "stat / shot change"
+    },
+    {
+      "t": 25.566,
+      "kind": "ui-switch",
+      "note": "stat / shot change"
+    },
+    {
+      "t": 27.196,
+      "kind": "ui-switch",
+      "note": "stat / shot change"
+    },
+    {
+      "t": 27.776,
+      "kind": "f5-key",
+      "note": "F5 press"
+    },
+    {
+      "t": 31.452,
+      "kind": "ai-tool",
+      "note": "tool call chip"
+    },
+    {
+      "t": 31.892,
+      "kind": "ai-tool",
+      "note": "tool call chip"
+    },
+    {
+      "t": 32.332,
+      "kind": "ai-tool",
+      "note": "tool call chip"
+    },
+    {
+      "t": 44.921,
+      "kind": "page-split",
+      "note": "page 1 card"
+    },
+    {
+      "t": 45.071,
+      "kind": "page-split",
+      "note": "page 2 card"
+    },
+    {
+      "t": 45.221,
+      "kind": "page-split",
+      "note": "page 3 card"
+    },
+    {
+      "t": 45.371,
+      "kind": "page-split",
+      "note": "page 4 card"
+    },
+    {
+      "t": 51.84,
+      "kind": "offline-pop",
+      "note": "offline badge"
+    },
+    {
+      "t": 53.12,
+      "kind": "cta",
+      "note": "GitHub open-source card"
+    },
+    {
+      "t": 57.36,
+      "kind": "final-hit",
+      "note": "slogan hit + shimmer"
+    }
+  ]
+}

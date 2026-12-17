@@ -1,0 +1,192 @@
+{
+  "generatedAt": "2026-12-17T09:18:14.100Z",
+  "expected": {
+    "duration": 61.914,
+    "frames": 1857,
+    "fps": 30
+  },
+  "files": {
+    "xhs": {
+      "label": "小红书 3:4",
+      "sizeMB": 17.83,
+      "duration": 61.909,
+      "bitrateMbps": 2.42,
+      "video": {
+        "codec": "h264",
+        "width": 1080,
+        "height": 1440,
+        "pix_fmt": "yuv420p",
+        "profile": "High",
+        "level": 41,
+        "fps": 30,
+        "frames": 1857
+      },
+      "audio": {
+        "codec": "aac",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 61.909
+      },
+      "faststart": {
+        "moovOffset": 36,
+        "mdatOffset": 65804,
+        "faststart": true
+      },
+      "poster": {
+        "file": "out/cover-xhs-3x4.png",
+        "sizeKB": 461.2
+      }
+    },
+    "github": {
+      "label": "GitHub 16:9",
+      "sizeMB": 20.47,
+      "duration": 61.909,
+      "bitrateMbps": 2.77,
+      "video": {
+        "codec": "h264",
+        "width": 1920,
+        "height": 1080,
+        "pix_fmt": "yuv420p",
+        "profile": "High",
+        "level": 41,
+        "fps": 30,
+        "frames": 1857
+      },
+      "audio": {
+        "codec": "aac",
+        "sample_rate": 48000,
+        "channels": 2,
+        "duration": 61.909
+      },
+      "faststart": {
+        "moovOffset": 36,
+        "mdatOffset": 66108,
+        "faststart": true
+      },
+      "poster": {
+        "file": "out/poster-github-16x9.png",
+        "sizeKB": 525.5
+      }
+    }
+  },
+  "loudness": {
+    "integratedLUFS": -14,
+    "truePeakDBFS": -1.5
+  },
+  "samples": [
+    {
+      "format": "xhs",
+      "scene": "hook",
+      "t": 3.686,
+      "file": "out\\qa\\xhs-01-hook.png",
+      "yavg": 40.1783
+    },
+    {
+      "format": "xhs",
+      "scene": "intro",
+      "t": 10.596,
+      "file": "out\\qa\\xhs-02-intro.png",
+      "yavg": 40.7802
+    },
+    {
+      "format": "xhs",
+      "scene": "edit",
+      "t": 18.208,
+      "file": "out\\qa\\xhs-03-edit.png",
+      "yavg": 38.5512
+    },
+    {
+      "format": "xhs",
+      "scene": "motion",
+      "t": 26.384,
+      "file": "out\\qa\\xhs-04-motion.png",
+      "yavg": 41.6261
+    },
+    {
+      "format": "xhs",
+      "scene": "ai",
+      "t": 35.684,
+      "file": "out\\qa\\xhs-05-ai.png",
+      "yavg": 35.0515
+    },
+    {
+      "format": "xhs",
+      "scene": "import",
+      "t": 45.128,
+      "file": "out\\qa\\xhs-06-import.png",
+      "yavg": 35.042
+    },
+    {
+      "format": "xhs",
+      "scene": "outro",
+      "t": 55.487,
+      "file": "out\\qa\\xhs-07-outro.png",
+      "yavg": 36.7326
+    },
+    {
+      "format": "xhs",
+      "scene": "final-card",
+      "t": 61.414,
+      "file": "out\\qa\\xhs-08-final-card.png",
+      "yavg": 42.6269
+    },
+    {
+      "format": "github",
+      "scene": "hook",
+      "t": 3.686,
+      "file": "out\\qa\\github-01-hook.png",
+      "yavg": 39.4705
+    },
+    {
+      "format": "github",
+      "scene": "intro",
+      "t": 10.596,
+      "file": "out\\qa\\github-02-intro.png",
+      "yavg": 39.4051
+    },
+    {
+      "format": "github",
+      "scene": "edit",
+      "t": 18.208,
+      "file": "out\\qa\\github-03-edit.png",
+      "yavg": 37.2171
+    },
+    {
+      "format": "github",
+      "scene": "motion",
+      "t": 26.384,
+      "file": "out\\qa\\github-04-motion.png",
+      "yavg": 44.0047
+    },
+    {
+      "format": "github",
+      "scene": "ai",
+      "t": 35.684,
+      "file": "out\\qa\\github-05-ai.png",
+      "yavg": 35.3668
+    },
+    {
+      "format": "github",
+      "scene": "import",
+      "t": 45.128,
+      "file": "out\\qa\\github-06-import.png",
+      "yavg": 35.3485
+    },
+    {
+      "format": "github",
+      "scene": "outro",
+      "t": 55.487,
+      "file": "out\\qa\\github-07-outro.png",
+      "yavg": 35.9793
+    },
+    {
+      "format": "github",
+      "scene": "final-card",
+      "t": 61.414,
+      "file": "out\\qa\\github-08-final-card.png",
+      "yavg": 40.0496
+    }
+  ],
+  "pass": true,
+  "issues": []
+}

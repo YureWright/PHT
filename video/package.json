@@ -1,0 +1,19 @@
+{
+  "name": "power-html-promo-video",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Power HTML 项目介绍视频：固定舞台 + 时间纯函数 + 逐帧渲染（3:4 小红书版 & 16:9 GitHub 版）",
+  "scripts": {
+    "capture": "node scripts/capture.mjs",
+    "audio": "node scripts/build-audio.mjs",
+    "render": "node scripts/render.mjs",
+    "render:all": "node scripts/render-all.mjs",
+    "qa": "node scripts/qa.mjs"
+  },
+  "dependencies": {
+    "@ffmpeg-installer/ffmpeg": "^1.1.0",
+    "@ffprobe-installer/ffprobe": "^2.1.2",
+    "qrcode": "^1.5.4"
+  }
+}

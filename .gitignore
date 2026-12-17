@@ -10,3 +10,9 @@ __pycache__/
 release/
 dist/
 .vscode/
+video/.tools/
+video/out/frames-*/
+video/out/preview/
+video/out/test-*/
+video/out/audio/*.wav
+video/out/qa/*.png

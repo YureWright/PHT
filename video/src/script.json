@@ -1,0 +1,65 @@
+[
+  {
+    "id": "hook",
+    "scene": "hook",
+    "text": "你还在用 PPT 做 PPT 吗？我已经开始，用 HTML 做 PPT 了。",
+    "voice": "zh-CN-XiaoxiaoNeural",
+    "rate": "+9%",
+    "pitch": "+2Hz",
+    "beats": ["你还在用 PPT 做 PPT 吗？", "我已经开始，用 HTML 做 PPT 了。"]
+  },
+  {
+    "id": "intro",
+    "scene": "intro",
+    "text": "这是我开源的 Power HTML，一个 HTML 原生的演示工作台。",
+    "voice": "zh-CN-XiaoxiaoNeural",
+    "rate": "+9%",
+    "pitch": "+2Hz",
+    "beats": ["这是我开源的 Power HTML", "一个 HTML 原生的演示工作台"]
+  },
+  {
+    "id": "edit",
+    "scene": "edit",
+    "text": "像 PPT 一样，点选、拖动、双击改字；也像网页一样，直接改 HTML 和 CSS。",
+    "voice": "zh-CN-XiaoxiaoNeural",
+    "rate": "+9%",
+    "pitch": "+2Hz",
+    "beats": ["像 PPT 一样：点选、拖动、双击改字", "也像网页一样：直接改 HTML 和 CSS"]
+  },
+  {
+    "id": "motion",
+    "scene": "motion",
+    "text": "八套主题，十五种版式，二十六种元素动画。一键编排，F5 直接放映。",
+    "voice": "zh-CN-XiaoxiaoNeural",
+    "rate": "+9%",
+    "pitch": "+2Hz",
+    "beats": ["8 套主题 · 15 种版式 · 26 种元素动画", "一键编排，F5 直接放映"]
+  },
+  {
+    "id": "ai",
+    "scene": "ai",
+    "text": "内置 AI 创作台，十一个工具直接改稿。有项目记忆，每一步都能回滚；没有 API Key，也能离线生成整套演示。",
+    "voice": "zh-CN-XiaoxiaoNeural",
+    "rate": "+9%",
+    "pitch": "+2Hz",
+    "beats": ["内置 AI 创作台，11 个工具直接改稿", "项目记忆 · 每一步都能回滚", "没有 API Key，也能离线生成整套演示"]
+  },
+  {
+    "id": "import",
+    "scene": "import",
+    "text": "已有的 HTML 演示也能直接导入，自动按页切分，保留原样式，继续编辑。",
+    "voice": "zh-CN-XiaoxiaoNeural",
+    "rate": "+9%",
+    "pitch": "+2Hz",
+    "beats": ["已有的 HTML 演示直接导入", "自动按页切分 · 保留原样式 · 继续编辑"]
+  },
+  {
+    "id": "outro",
+    "scene": "outro",
+    "text": "导出单个 HTML 文件，断网也能放映。代码已开源，来 GitHub 搜 Power HTML。把每一页，做成作品。",
+    "voice": "zh-CN-XiaoxiaoNeural",
+    "rate": "+9%",
+    "pitch": "+2Hz",
+    "beats": ["导出单个 HTML 文件，断网也能放映", "代码已开源：GitHub 搜 Power HTML", "把每一页，做成作品"]
+  }
+]

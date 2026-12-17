@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>导入演示</title>
+<style>
+html,body{margin:0;height:100%;background:#0b0d10;color:#f4f6ee;font-family:Arial,"Microsoft YaHei",sans-serif}
+.deck{width:100vw;height:100vh;overflow:hidden}
+.deck>.slide{position:absolute;inset:0;box-sizing:border-box;padding:64px 88px;display:flex;flex-direction:column;justify-content:center;background:#0e1116}
+.deck>.slide::before{content:"";position:absolute;left:0;top:0;width:16px;height:100%;background:#e7ff3f}
+body.deck-dark .slide h1{font-size:78px;line-height:1.04;margin:0;color:#e7ff3f;font-weight:900}
+.deck>.slide h2{font-size:54px;margin:0 0 18px;color:#f4f6ee}
+.deck>.slide p{font-size:23px;margin:12px 0 0;color:#9aa4b2}
+.kicker{font-size:14px;letter-spacing:.24em;color:#7ee787;font-weight:700}
+.page-two{background:#131a2a !important}
+.big{font-size:148px;font-weight:900;color:#7ee787;line-height:1}
+.badge{display:inline-block;padding:8px 16px;border-radius:999px;background:#e7ff3f;color:#0a0a0b;font-weight:800;font-size:16px;width:max-content}
+.local{color:#ff7b5c;font-weight:800}
+.card{position:relative;margin-top:30px;padding:24px;border:1px solid #2b3445;border-radius:14px;background:#131a25;width:540px}
+.card p{margin:0;color:#c9b8ff;font-size:22px}
+</style></head>
+<body class="deck-dark"><div class="deck" id="deck">
+<div class="slide" data-title="开场封面"><div class="kicker">IMPORTED HTML · 01</div><h1 id="hero">导入的 HTML 封面</h1><p>按页切分 · 保留原样式 · 继续编辑</p><img src="assets/pixel.svg" alt="" style="width:78px;height:78px;position:absolute;right:80px;top:64px"></div>
+<div class="slide page-two" data-title="第二页 · 数据"><style>.page-two .local{color:#ff7b5c}</style><h2>第二页 · 数据看板</h2><div class="big">42%</div><p>每一页都能双击改字、拖动、改属性</p><span class="badge local">页面级样式</span></div>
+<div class="slide" data-title="第三页 · 卡片"><h2>第三页 · 卡片</h2><div class="card"><p id="nested">卡片里的文字，也能直接拖</p></div></div>
+<div class="slide" data-title="第四页 · 结束"><h2>第四页 · 结束</h2><p>导出后仍然保持原貌</p></div>
+</div></body></html>

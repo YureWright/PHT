@@ -7,11 +7,29 @@
 
 ---
 
+## 0. 项目演示视频（62 秒 · 双画幅）
+
+用「代码写视频」方式制作的项目宣传片，一套画面源码同时输出横竖两版（真实产品界面 + 中文旁白 + 原创配乐/音效，H.264 / 30 fps / 1080p）：
+
+[![Power HTML 演示海报](video/out/poster-github-16x9.png)](video/out/power-html-promo-github-16x9.mp4)
+
+| 版本 | 画幅 | 文件 | 用途 |
+| --- | --- | --- | --- |
+| GitHub 横版 | 1920×1080（16:9）· 61.9s | [`video/out/power-html-promo-github-16x9.mp4`](video/out/power-html-promo-github-16x9.mp4) | README 演示 / B 站 / 官网 |
+| 小红书竖版 | 1080×1440（3:4）· 61.9s | [`video/out/power-html-promo-xhs-3x4.mp4`](video/out/power-html-promo-xhs-3x4.mp4) | 小红书视频笔记 |
+| 封面 / 海报 | 3:4 · 16:9 | [`video/out/cover-xhs-3x4.png`](video/out/cover-xhs-3x4.png) · [`video/out/poster-github-16x9.png`](video/out/poster-github-16x9.png) | 封面与分享图 |
+
+视频工程完全开源可复现：`video/`（`npm run render:all` 一键重建）。分镜与旁白稿见 [`video/docs/STORYBOARD.md`](video/docs/STORYBOARD.md)，GitHub 视频 Skill 调研与复用见 [`video/docs/SKILL_RESEARCH.md`](video/docs/SKILL_RESEARCH.md)，制作总纲见 [`video/docs/BRIEF.md`](video/docs/BRIEF.md)，发布文案见 [`video/docs/PUBLISH.md`](video/docs/PUBLISH.md)。
+
+---
+
 ## 1. 立即开始
 
 ### 方式 A · Windows 桌面版（绿色免安装）
 
-1. 双击项目根目录的 **`启动 Power HTML（桌面版）.cmd`**，或直接打开 `release/PowerHTML/` 目录。
+> 说明：`release/` 打包产物（约 152 MB）超过 GitHub 仓库托管建议，未纳入 git 历史；请按下文「9. 构建与打包」在本地执行 `npm run package:win` 一键生成，或前往 GitHub Releases 下载（如已上传）。
+
+1. 本地完成 `npm run package:win` 后，双击项目根目录的 **`启动 Power HTML（桌面版）.cmd`**，或直接打开生成的 `release/PowerHTML/` 目录。
 2. 双击 **`Power HTML.exe`** 启动（无需安装 Node.js，无需联网）。
 3. 首次启动会自动创建并打开 9 页示例项目「Power HTML · 产品发布」。
 
@@ -268,6 +286,7 @@ PowerHTML/
 ├── build/icon.ico             应用图标
 ├── docs/RESEARCH.md           GitHub 调研与复用说明
 ├── docs/screenshots/          自动化测试生成的产品截图
+├── video/                     项目介绍视频工程（源码 / 旁白 / 配乐 / 成片 / 文档）
 ├── dist/                      前端构建产物
 ├── data/                      浏览器版运行时数据（首次运行自动生成）
 ├── test-artifacts/            E2E 报告、导出样例与截图
@@ -364,6 +383,10 @@ npm run package:win   # 打包 Windows 绿色版到 release/PowerHTML/ 并生成
 npm run test:e2e      # 浏览器端到端测试（20 步）
 npm run test:import   # HTML 导入与按页切分端到端测试（8 步）
 npm run test:desktop  # 打包后的 Windows 桌面版 CDP 冒烟测试
+
+# 项目介绍视频（见 video/README.md）
+cd video && npm install
+npm run render:all    # 时间轴 → 音频 → 双画幅逐帧渲染/编码 → QA
 ```
 
 打包说明：
@@ -387,6 +410,7 @@ npm run test:desktop  # 打包后的 Windows 桌面版 CDP 冒烟测试
 - 本项目代码采用 MIT License（见 `LICENSE`）。
 - 内置技能文档与可安装目录内容来自各自开源仓库，遵循原仓库许可；安装到本机的内容请遵循对应仓库许可。
 - 感谢 PPTist、reveal.js、Slidev、Frontend Slides、归藏 PPT Skill、Beautiful HTML Templates、Pi 以及 `vibe-knowledge-film` 对交互与架构设计的启发。
+- 项目介绍视频借鉴了 GitHub 上 `vibe-knowledge-film`、`garden-skills/web-video-presentation`、`remotion-dev/skills`、`video-shotcraft`、`project-showcase` 等开源 skill 的方法论（详见 [`video/docs/SKILL_RESEARCH.md`](video/docs/SKILL_RESEARCH.md)）；成片画面、文案、配乐与音效均为原创。
 - 图标为内联自绘 SVG；字体使用系统字体栈（PingFang SC / Microsoft YaHei / Noto Sans SC + 各主题字体族），不依赖外链字体。
 
 ---
